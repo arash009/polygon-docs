@@ -5,21 +5,27 @@ import { cn } from '@/lib/cn';
 
 function MarkdownImage({
   maxWidth,
+  width,
   className,
   style,
   ...props
 }: React.ComponentProps<'img'> & { maxWidth?: string | number }) {
   const resolvedMaxWidth =
     typeof maxWidth === 'number' ? `${maxWidth}px` : maxWidth;
+  // Backwards-compatible alias: many docs use `<img width={360} />`.
+  // We keep images responsive (`width: 100%`) and interpret `width` as a max width.
+  const resolvedWidthAsMax =
+    typeof width === 'number' ? `${width}px` : typeof width === 'string' ? width : undefined;
 
   return (
     <img
       {...props}
+      width={width}
       className={cn('rounded-lg', className)}
       style={{
         width: '100%',
         height: 'auto',
-        maxWidth: resolvedMaxWidth ?? style?.maxWidth ?? '100%',
+        maxWidth: resolvedMaxWidth ?? resolvedWidthAsMax ?? style?.maxWidth ?? '100%',
         ...style,
       }}
     />
