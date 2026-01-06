@@ -52,10 +52,14 @@ The strategic implementation of the contract-based consensus ensures that the ne
 - Is protected from malicious attacks, especially by validators.
 - Maintains a fair balance between overall validation effort and network value.
 
-!!!tip
-    Good to Know
+<Callout type="tip">
 
-    Possibilities of coupling the Consensus Contract (previously called Proof of Efficiency or PoE) with a PoS (Proof of Stake) are currently being explored. A detailed description is published on the [Ethereum Research](https://ethresear.ch/t/proof-of-efficiency-a-new-consensus-mechanism-for-zk-rollups/11988) website.
+Good to Know
+
+Possibilities of coupling the Consensus Contract (previously called Proof of Efficiency or PoE) with a PoS (Proof of Stake) are currently being explored. A detailed description is published on the [Ethereum Research](https://ethresear.ch/t/proof-of-efficiency-a-new-consensus-mechanism-for-zk-rollups/11988) website.
+
+
+</Callout>
 
 ### On-chain data availability
 ​
@@ -104,11 +108,15 @@ The smart contract, therefore, makes two calls:
 ​
 ![Simplified proof of efficiency](/img/zkEVM/fig2-simple-poe.png)
 
-!!!info
-    
-    Although the current protocol design allows for several sequencers and aggregators, to prioritize security and given the early stage of protocol development, only one sequencer and one aggregator are currently operational.
+<Callout type="info">
 
-    These are henceforth referred to as the _trusted sequencer_ and the _trusted aggregator_.
+
+Although the current protocol design allows for several sequencers and aggregators, to prioritize security and given the early stage of protocol development, only one sequencer and one aggregator are currently operational.
+
+These are henceforth referred to as the _trusted sequencer_ and the _trusted aggregator_.
+
+
+</Callout>
 
 ## zkNode
 

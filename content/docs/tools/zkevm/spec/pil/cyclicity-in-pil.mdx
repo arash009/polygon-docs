@@ -26,26 +26,30 @@ $$
 
 Denote the cyclic group over which interpolation is carried out as $G = \{ g, g^2, g^3, g^4 = 1 \} \subset \mathbb{F}$.
 
-!!! info Concession to an abuse of notation
-    We use the symbols $\texttt{a}$ and $\texttt{b}$, that denote columns of the execution trace, to also denote the corresponding polynomials resulting from interpolation. The columns $\texttt{a}$ and $\texttt{b}$ are best expressed as arrays,
+<Callout type="info" title="Concession to an abuse of notation">
 
-    $$
-    \texttt{a} = [1,0,-1,1] \ \text{and}\ \texttt{b} = [1,2,2,1]
-    $$
+We use the symbols $\texttt{a}$ and $\texttt{b}$, that denote columns of the execution trace, to also denote the corresponding polynomials resulting from interpolation. The columns $\texttt{a}$ and $\texttt{b}$ are best expressed as arrays,
 
-    while the respective polynomials that result from interpolation, should rather be denoted differently, say with, $P(X)$ and $Q(X)$, such that for each row index $i$,
+$$
+\texttt{a} = [1,0,-1,1] \ \text{and}\ \texttt{b} = [1,2,2,1]
+$$
 
-    $$
-    P(g^i) = \texttt{a}[i]\ \ \text{and}\ \ Q(g^i) = \texttt{b}[i] \tag{eqn}
-    $$
+while the respective polynomials that result from interpolation, should rather be denoted differently, say with, $P(X)$ and $Q(X)$, such that for each row index $i$,
 
-    But in order to keep the PIL code simple and easily relatable to the execution trace, we replace the $P$ and $Q$ with $\texttt{a}$ and $\texttt{b}$, respectively. The above $\text{eqn}$ is therefore seen written as,
+$$
+P(g^i) = \texttt{a}[i]\ \ \text{and}\ \ Q(g^i) = \texttt{b}[i] \tag{eqn}
+$$
 
-    $$
-    \texttt{a}(g^i) = \texttt{a}[i]\ \ \text{and}\ \ \texttt{b}(g^i) = \texttt{b}[i].
-    $$
+But in order to keep the PIL code simple and easily relatable to the execution trace, we replace the $P$ and $Q$ with $\texttt{a}$ and $\texttt{b}$, respectively. The above $\text{eqn}$ is therefore seen written as,
 
-    For the sake of convenience, in this particular example, the row index starts at $0$ just so it syncs with the normal array indexing.
+$$
+\texttt{a}(g^i) = \texttt{a}[i]\ \ \text{and}\ \ \texttt{b}(g^i) = \texttt{b}[i].
+$$
+
+For the sake of convenience, in this particular example, the row index starts at $0$ just so it syncs with the normal array indexing.
+
+
+</Callout>
 
 ### Constraints and cyclicity
 

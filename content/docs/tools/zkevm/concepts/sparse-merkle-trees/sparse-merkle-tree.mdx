@@ -5,8 +5,12 @@ description: "zkProver's data is stored in the form of a special _sparse Merkle 
 
 zkProver's data is stored in the form of a special _sparse Merkle tree_ (SMT), which is a tree that combines the concept of a Merkle tree and that of a Patricia trie. The design is based on how the sparse Merkle trees are constructed and how they store _keys_ and _values_.
 
-!!!tip
-    The content of this document is rather elementary. Experienced developers can fast-forward to later sections and only refer back as the need arises.
+<Callout type="tip">
+
+The content of this document is rather elementary. Experienced developers can fast-forward to later sections and only refer back as the need arises.
+
+
+</Callout>
 
 A typical Merkle tree has _leaves_, _branches_ and a _root_. A _leaf_ is a node with no child-nodes, while a _branch_ is a node with child-nodes. The _root_ is therefore the node with no parent-node.
 
@@ -87,6 +91,10 @@ The verifier then checks the prover's claim by computing the Merkle root as foll
 
 The Merkle proof is concluded by checking whether $\tilde{ \mathbf{root}}_{\mathbf{a\dots h}}$ equals to the publicly known root $\mathbf{root}_{\mathbf{a..h}}$.
 
-!!!note
-    The symbol _tilde_ denoted $\tilde{\Box}$, is used throughout the document to indicate
-    that the computed value, $\tilde{\Box}$, still needs to be checked, or tested to be true.
+<Callout type="info">
+
+The symbol _tilde_ denoted $\tilde{\Box}$, is used throughout the document to indicate
+that the computed value, $\tilde{\Box}$, still needs to be checked, or tested to be true.
+
+
+</Callout>

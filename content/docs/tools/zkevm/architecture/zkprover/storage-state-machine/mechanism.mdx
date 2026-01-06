@@ -119,8 +119,12 @@ All values, $\text{V}_{0123}=\big(\text{V}_{0},\text{V}_{1},\text{V}_{2},\text{V
 
    3. The hashed value of $\text{V}_{0123}$ is computed using _HASH0_ as, $\text{HASH0}\big(\text{HASH}\_ {\text{LEFT}}\|\text{HASH}\_ {\text{RIGHT}}\big)$. Note that this is in fact, $\text{POSEIDON}\big(0\|0\|0\|0\|\text{VALUE}\_ {\text{LOW}}\|\text{VALUE}\_ {\text{HIGH}}\big)$. The hashed value is then stored in _HASH_RIGHT_.
 
-   !!!info
-       This means the _HASH_RIGHT_ and the _HASH_LOW_ are 'make-shift' registers. Whenever a value is stored in it, the old value that was previously stored therein is simply pushed out. They hold values only for the next computation.
+   <Callout type="info">
+
+   This means the _HASH_RIGHT_ and the _HASH_LOW_ are 'make-shift' registers. Whenever a value is stored in it, the old value that was previously stored therein is simply pushed out. They hold values only for the next computation.
+
+
+   </Callout>
 
    4. Next the Rkey is copied into the _HASH_LEFT_ register. And the leaf value is computed by using _HASH1_ as, $\text{HASH1}\big(\text{HASH}\_ {\text{LEFT}}\|\text{HASH}\_ {\text{RIGHT}}\big)$. i.e., The value of the leaf is, $\text{HASH1}\big( \text{RKey}\|\text{HashedValue}\big)$. The leaf value is then copied into another register called _NEW_ROOT_.
 

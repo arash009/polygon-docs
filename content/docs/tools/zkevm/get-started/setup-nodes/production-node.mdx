@@ -11,9 +11,13 @@ Developers can setup a production node with either the Polygon zkEVM mainnet or 
 
 After spinning up an instance of the production node, you can run the synchronizer and utilize the JSON-RPC interface.
 
-!!!info
-    - Sequencer and prover functionalities are not covered in this document as they are still undergoing development and rigorous testing.
-    - Syncing the zkNode currently takes anywhere between 1-2 days depending on various factors. The team is working on snapshots to improve the syncing time.
+<Callout type="info">
+
+- Sequencer and prover functionalities are not covered in this document as they are still undergoing development and rigorous testing.
+- Syncing the zkNode currently takes anywhere between 1-2 days depending on various factors. The team is working on snapshots to improve the syncing time.
+
+
+</Callout>
 
 ## Prerequisites
 
@@ -27,10 +31,14 @@ mkdir -p ~/zkevm-node
 
 ### Minimum hardware requirements
 
-!!!caution
-    - The zkProver does not work on ARM-based Macs yet. 
-    - For Windows users, the use of WSL/WSL2 is not recommended.
-    - Currently, zkProver optimizations require CPUs that support the AVX2 instruction, which means some non-M1 computers, such as AMD, won't work with the software regardless of the OS.
+<Callout type="warn">
+
+- The zkProver does not work on ARM-based Macs yet. 
+- For Windows users, the use of WSL/WSL2 is not recommended.
+- Currently, zkProver optimizations require CPUs that support the AVX2 instruction, which means some non-M1 computers, such as AMD, won't work with the software regardless of the OS.
+
+
+</Callout>
 
 - 16GB RAM
 - 4-core CPU
@@ -160,7 +168,11 @@ In other words, instead of running ```cp $ZKEVM_DIR/testnet/example.env $ZKEVM_C
     docker compose --env-file $ZKEVM_CONFIG_DIR/.env -f $ZKEVM_DIR/$ZKEVM_NET/docker-compose.yml logs <cointainer_name>
     ```
 
-!!!info "Batch rate"
-    - Batches are closed every 10s, or whenever they are full.
-    - The frequency of closing batches is subject to change as it depends on the prevailing configurations.
-    - The batch rate always needs to be updated accordingly.
+<Callout type="info" title="Batch rate">
+
+- Batches are closed every 10s, or whenever they are full.
+- The frequency of closing batches is subject to change as it depends on the prevailing configurations.
+- The batch rate always needs to be updated accordingly.
+
+
+</Callout>

@@ -130,13 +130,17 @@ where $\beta$ and $\gamma$ are the randomly selected field elements.
 
 The Plookup protocol boils down to proving that the two polynomials $F$ and $G$ are the same by comparing vectors of their evaluations and multiplicities of elements in those vectors. Simply put, it checks if two polynomials are the same up to multiplicities of elements in their witness vectors.
 
-!!!info
-     Plookup optimization strategies
+<Callout type="info">
 
-     - Using randomized sets of differences.
-     - Soundness is backed by the Schwarz-Zippel lemma.
-     - Deploying the grand product argument which describes the polynomials $F$ and $G$ appearing in the polynomial identities.
-     - Concatenation of witness vectors with the LUT vectors.
+ Plookup optimization strategies
+
+ - Using randomized sets of differences.
+ - Soundness is backed by the Schwarz-Zippel lemma.
+ - Deploying the grand product argument which describes the polynomials $F$ and $G$ appearing in the polynomial identities.
+ - Concatenation of witness vectors with the LUT vectors.
+
+
+</Callout>
 
 ### Plookup in PIL
 

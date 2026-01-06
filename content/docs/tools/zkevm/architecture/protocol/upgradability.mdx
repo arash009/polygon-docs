@@ -27,12 +27,16 @@ To allow for future updates to the zkEVM Protocol implementation (either in the 
 
 To inherit security and avoid prolonging and making the audit process more complex, the Polygon zkEVM team has chosen to use the OpenZeppelin’s [openzeppelin-upgrades](https://github.com/OpenZeppelin/openzeppelin-upgrades) library in order to implement this functionality.
 
-!!!info
-    Why Use OpenZeppelin Libraries?
+<Callout type="info">
 
-    OpenZeppelin is a reputated and well-known brand in the industry because of its audits and open-source libraries of implementations of Ethereum standards, and its **openzeppelin-upgrades** library has been already audited and battle tested.
+Why Use OpenZeppelin Libraries?
 
-    Furthermore, **openzeppelin-upgrades** is more than just a set of contracts; it also includes Hardhat and Truffle plugins to help with proxy deployment, upgrades, and administrator rights management.
+OpenZeppelin is a reputated and well-known brand in the industry because of its audits and open-source libraries of implementations of Ethereum standards, and its **openzeppelin-upgrades** library has been already audited and battle tested.
+
+Furthermore, **openzeppelin-upgrades** is more than just a set of contracts; it also includes Hardhat and Truffle plugins to help with proxy deployment, upgrades, and administrator rights management.
+
+
+</Callout>
 
 As shown in the diagram below, Open Zeppelin's TUP pattern separates the protocol implementation of storage variables using delegated calls and the fallback function, allowing the implementation code to be updated without changing the storage state or the contract's public address.
 

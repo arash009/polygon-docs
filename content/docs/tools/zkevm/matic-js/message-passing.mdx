@@ -151,9 +151,13 @@ Note that it is important to follow [standardizations](#standardizations) for ea
     },
     ```
 
-    !!! note "Setting the correct network ID"
-        
-        If the token is Ethereum native, then `originTokenNetwork` should be `0`. If the token is zkEVM native, then `originTokenNetwork` should be `1`. The same rule applies for the `wrappedTokenNetwork` field.
+    <Callout type="info" title="Setting the correct network ID">
+
+
+    If the token is Ethereum native, then `originTokenNetwork` should be `0`. If the token is zkEVM native, then `originTokenNetwork` should be `1`. The same rule applies for the `wrappedTokenNetwork` field.
+
+
+    </Callout>
 
 2. Raise a PR 🚀.
 
@@ -163,7 +167,7 @@ Deploy your `OriginChainBridgeAdapt` and `WrapperChainBridgeAdapter`.
 
 Make sure you are using `matic.js version > 3.6.4`.
 
-- Create an instance of the zkEVM client, passing the necessary parameters. Refer [here](./initialize) for more info.
+- Create an instance of the zkEVM client, passing the necessary parameters. Refer [here](../initialize/) for more info.
     
     ```jsx
     const client = new ZkEvmClient();

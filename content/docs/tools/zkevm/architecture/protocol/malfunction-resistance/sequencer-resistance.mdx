@@ -19,8 +19,12 @@ The `PolygonZkEVM.sol` contract has a `forcedBatches` mapping, as shown in the a
 mapping(uint64 => bytes32) public forcedBatches;
 ```
 
-!!!caution
-    The trusted sequencer include these forced batches in future sequences to maintain its status as a trusted entity. Otherwise, users can demonstrate that they are being censored, and the trusted sequencer's trusted status is revoked.
+<Callout type="warn">
+
+The trusted sequencer include these forced batches in future sequences to maintain its status as a trusted entity. Otherwise, users can demonstrate that they are being censored, and the trusted sequencer's trusted status is revoked.
+
+
+</Callout>
 
 Although the trusted sequencer is incentivized to sequence the forced batches published in the `forcedBatches` mapping, this does not guarantee finality of the transactions' execution in those batches.
 

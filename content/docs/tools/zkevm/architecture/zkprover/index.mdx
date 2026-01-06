@@ -11,8 +11,12 @@ Proving and verification of transactions in Polygon zkEVM are all handled by a z
 
 The zkProver performs complex mathematical computations in the form of polynomials and assembly language which are later verified on a smart contract. Those rules could be seen as constraints that a transaction must follow in order to be able to modify the state tree or the exit tree.
 
-!!!info
-    zkProver is a component of the Polygon zkEVM which is solely responsible for Proving.
+<Callout type="info">
+
+zkProver is a component of the Polygon zkEVM which is solely responsible for Proving.
+
+
+</Callout>
 
 ## Interaction with node and database
 
@@ -90,10 +94,14 @@ The Hardware component, which uses the Polynomial Identity Language (PIL), defin
 
 ![Microprocessor state machine](/img/zkEVM/fig-micro-pro-pic.png)
 
-!!!info
-    Although the Main SM and the Storage SM have the same look and feel, they differ considerably.
+<Callout type="info">
 
-    For example, the Storage SM specialises with execution of Storage _Actions_ (also called SMT _Actions_), whilst the Main SM is responsible for a wider range of _Actions_. Nevertheless, the Main SM delegates most of these _Actions_ to specialist state machines. Also, the Storage SM remains secondary as it receives instructions from the Main SM, and not conversely.
+Although the Main SM and the Storage SM have the same look and feel, they differ considerably.
+
+For example, the Storage SM specialises with execution of Storage _Actions_ (also called SMT _Actions_), whilst the Main SM is responsible for a wider range of _Actions_. Nevertheless, the Main SM delegates most of these _Actions_ to specialist state machines. Also, the Storage SM remains secondary as it receives instructions from the Main SM, and not conversely.
+
+
+</Callout>
 
 ## Hashing in the zkProver
 
