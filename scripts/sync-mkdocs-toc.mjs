@@ -54,7 +54,7 @@ function mapOldToNewRel(oldRel) {
 
   if (oldRel.startsWith('zkEVM/')) {
     // Old docs use capitalized directory; new uses `zkevm`
-    return ('zkevm/' + oldRel.slice('zkEVM/'.length)).replace(/\.mdx?$/, '.mdx');
+    return ('tools/zkevm/' + oldRel.slice('zkEVM/'.length)).replace(/\.mdx?$/, '.mdx');
   }
 
   if (oldRel.startsWith('tools/')) return oldRel.replace(/\.mdx?$/, '.mdx');
@@ -300,7 +300,6 @@ function main() {
   // We do a simple mapping based on top-level keys.
   const contextTitles = new Map([
     ['pos', 'PoS'],
-    ['zkevm', 'zkEVM'],
     ['tools', 'Developer Tools'],
     ['security', 'Security'],
   ]);

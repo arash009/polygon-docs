@@ -1,6 +1,6 @@
-# Polygon Knowledge Layer Docs (Fumadocs + Next.js Static Export)
+# Polygon Docs (Fumadocs + Next.js Static Export)
 
-This repository contains the **Polygon Knowledge Layer** documentation site. It is:
+This repository contains the **Polygon Docs** documentation site. It is:
 
 - **Authored in MDX** under `content/docs/**` (Fumadocs collections).
 - **Rendered by Next.js (App Router)** and **statically exported** (`next.config.mjs` sets `output: 'export'`).

@@ -6,6 +6,7 @@ import { cn } from '@/lib/cn';
 function MarkdownImage({
   maxWidth,
   width,
+  alt = '',
   className,
   style,
   ...props
@@ -20,6 +21,7 @@ function MarkdownImage({
   return (
     <img
       {...props}
+      alt={alt}
       width={width}
       className={cn('rounded-lg', className)}
       style={{

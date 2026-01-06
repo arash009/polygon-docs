@@ -28,8 +28,8 @@ export default function Layout({ children }: LayoutProps<'/'>) {
 
 // src/app/layout.tsx
 export const metadata: Metadata = {
-  title: 'Polygon Payments Docs',
-  description: 'Polygon payments documentation',
+  title: 'Polygon Docs',
+  description: 'Polygon documentation',
   icons: {
     icon: [
       { url: '/icon.svg', sizes: 'any' }

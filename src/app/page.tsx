@@ -7,7 +7,7 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'The Polygon Knowledge Layer',
+  title: 'Polygon Docs',
   description:
     'Technical documentation and knowledge resources for Polygon protocols and scaling technologies.',
 };
@@ -157,7 +157,7 @@ export default function HomePage() {
         <div className="grid items-center gap-10 md:grid-cols-2">
           <div>
             <h1 className="text-4xl font-semibold tracking-tight md:text-5xl">
-              The Polygon Knowledge Layer
+              Polygon Docs
             </h1>
             <div className="mt-4 text-lg text-fd-muted-foreground">
               Welcome to the technical documentation and knowledge resources for

@@ -1,6 +1,7 @@
 {
   "pages": [
     "index",
+    "etrog-upgrade",
     "state-management",
     "transaction-life-cycle",
     "sequencing-batches",

@@ -16,7 +16,7 @@ export function baseOptions(): BaseLayoutProps {
         <>
           <Image
             src="/logotype-for-dark-mode.svg"
-            alt="Polygon Payments"
+            alt="Polygon Docs"
             width={120}
             height={24}
             className="hidden dark:block"
@@ -24,7 +24,7 @@ export function baseOptions(): BaseLayoutProps {
           />
           <Image
             src="/logotype-for-light-mode.svg"
-            alt="Polygon Payments"
+            alt="Polygon Docs"
             width={120}
             height={24}
             className="dark:hidden"

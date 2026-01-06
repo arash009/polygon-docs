@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const repo = process.cwd();
-const root = path.join(repo, 'content', 'docs', 'zkevm');
+const root = path.join(repo, 'content', 'docs', 'tools', 'zkevm');
 
 function splitByFences(s) {
   const parts = [];
