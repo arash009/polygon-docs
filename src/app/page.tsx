@@ -182,7 +182,7 @@ export default function HomePage() {
 
           <div className="hidden md:block">
             <img
-              src="/main-img.svg"
+              src="/main-img.png"
               alt=""
               className={cn(
                 'mx-auto w-full max-w-md rounded-2xl border bg-fd-card object-cover',
