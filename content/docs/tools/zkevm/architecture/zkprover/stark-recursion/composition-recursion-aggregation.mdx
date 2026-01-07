@@ -13,7 +13,7 @@ Composition of Proofs refers to using different proving systems, one after the o
 
 The main idea with composition is to delegate verification of the STARK proof $\pi_`{STARK}`$ to a verification circuit $C$.
 
-As described in the PIL-STARK section of [this document](proving-tools), the basic verification of a STARK proof $\pi_`{STARK}`$ is performed by a Verifier entity which takes as inputs; the Proof, the Publics, and some other Verifier parameters.
+As described in the PIL-STARK section of [this document](/tools/zkevm/architecture/zkprover/stark-recursion/proving-tools/), the basic verification of a STARK proof $\pi_`{STARK}`$ is performed by a Verifier entity which takes as inputs; the Proof, the Publics, and some other Verifier parameters.
 
 In this case, if the Prover can provide a proof $\pi_`{CIRCUIT}`$, of correct execution of the verification circuit, then it should be sufficient for verifying the original STARK.
 
@@ -51,7 +51,7 @@ The translation from a STARK to its Verifier circuit, herein dubbed S2C as its s
 
 In other words, the R1CS description of the STARK Verifier circuit can be preprocessed prior to the computation of STARK proof.
 
-CIRCOM is used as an intermediate representation language for the description of circuits. More details on how the CIRCOM is utilized is discussed in the [_Setup S2C_](recursion-sub-process) section.
+CIRCOM is used as an intermediate representation language for the description of circuits. More details on how the CIRCOM is utilized is discussed in the [_Setup S2C_](/tools/zkevm/architecture/zkprover/stark-recursion/recursion-sub-process/) section.
 
 #### CIRCUIT-to-STARK or C2S Sub-process
 
@@ -63,7 +63,7 @@ This translation, is herein referred to as C2S (short for CIRCUIT-to-STARK).
 
 Following our example, the newly generated STARK is denoted as $\text{STARK}_{\text{B}}$ and it is essentially a PlonKish arithmetization of $\text{STARK}_{\text{A}}$ with some custom gates of the verification circuit.
 
-See the [_Setup C2S_](recursion-sub-process) section for more details.
+See the [_Setup C2S_](/tools/zkevm/architecture/zkprover/stark-recursion/recursion-sub-process/) section for more details.
 
 #### Concluding the setup phase
 

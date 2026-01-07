@@ -47,7 +47,7 @@ Smart contracts are deployed to ensure that everyone who executes state changes 
 
 Development efforts aim at permissionless-ness, that is, allowing anyone with the zkEVM software to participate in the network. 
 
-For instance, the network allows anyone to circumvent any transaction-censorship by triggering the [force batches](./architecture/protocol/malfunction-resistance/sequencer-resistance) mechanism, or to avoid denial of validity-proving by activating the [force verification](./architecture/protocol/malfunction-resistance/aggregator-resistance) feature. 
+For instance, the network allows anyone to circumvent any transaction-censorship by triggering the [force batches](/tools/zkevm/architecture/protocol/malfunction-resistance/sequencer-resistance/) mechanism, or to avoid denial of validity-proving by activating the [force verification](/tools/zkevm/architecture/protocol/malfunction-resistance/aggregator-resistance/) feature. 
 
 The ultimate aim is to ensure that there is no censorship and that no one party can control the network.
 
@@ -65,7 +65,7 @@ A few of these strategies are listed below:
 2. Carry out all computations off-chain while keeping only the necessary data and ZK-proofs on-chain.
 3. Implementation of the bridge smart contract is made efficient by using only Merkle roots of exit trees.
 4. Utilization of specialized cryptographic primitives within the proving component, [zkProver](https://docs.polygon.technology/zkEVM/architecture/zkprover/), to speed up computations and minimize proof sizes. This is seen in:
-    * Running a special zero-knowledge assembly language ([zkASM](./spec/zkasm/index)) for interpretation of bytecode.
+    * Running a special zero-knowledge assembly language ([zkASM](/tools/zkevm/spec/zkasm/)) for interpretation of bytecode.
     * Using zero-knowledge technology such as zk-STARKs for proving purposes; these proofs are very fast though they are big in size.
     * Instead of publishing the sizeable zk-STARK proofs as validity proofs, a zk-SNARK is used to attest to the correctness of the zk-STARK proofs. 
     * Publishing zk-SNARKs as the validity proofs to state changes.

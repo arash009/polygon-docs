@@ -5,7 +5,7 @@ description: In this document we discuss the differences between the Dragonfruit
   fork-ID 6. The key
 ---
 
-In this document we discuss the differences between the Dragonfruit upgrade, which comes with the executor fork-ID 5, and the [Etrog upgrade](../protocol/etrog-upgrade) associated with fork-ID 6.
+In this document we discuss the differences between the Dragonfruit upgrade, which comes with the executor fork-ID 5, and the [Etrog upgrade](/tools/zkevm/architecture/protocol/etrog-upgrade/) associated with fork-ID 6.
 
 The key differences between the two Polygon zkEVM upgrades are mainly related to the definition of the L2 block and timestamps.
 
@@ -166,7 +166,7 @@ The L2 native block hash is computed differently from the Ethereum block hash.
 
 Here are some of the differences:
 
-- As part of the block execution, zkEVM-specific parameters like each transaction's [$\texttt{effectivePercentage}$](../../architecture/effective-gas/tx-prioritization-egp) is included.
+- As part of the block execution, zkEVM-specific parameters like each transaction's [$\texttt{effectivePercentage}$](/tools/zkevm/architecture/effective-gas/tx-prioritization-egp/) is included.
 - Poseidon hash function is used instead of Keccak-256.
 - Transactions data is hashed with linear Poseidon.
 
@@ -216,7 +216,7 @@ $$
 
 The $\texttt{from}$ field is actually computed from the transaction’s signature using ecRecover.
 
-Each executed transaction includes a byte parameter called [$\texttt{effectivePercentage}$](../../architecture/effective-gas/tx-prioritization-egp), which is specific for Polygon zkEVM. This parameter is also stored in the $\mathtt{BlockInfoTree}$.
+Each executed transaction includes a byte parameter called [$\texttt{effectivePercentage}$](/tools/zkevm/architecture/effective-gas/tx-prioritization-egp/), which is specific for Polygon zkEVM. This parameter is also stored in the $\mathtt{BlockInfoTree}$.
 
 The $\mathtt{BlockInfoTree}$ also stores the following data, coming from L2 transaction execution:
 
@@ -240,7 +240,7 @@ Among the data stored in the $\mathtt{BlockInfoTree}$, there's information commo
     
     – $\texttt{timestamp}$ from the `changeL2block` transaction.
 
-    – [$\texttt{globalExitRoot}$](../protocol/transaction-life-cycle/transaction-batching.md/#globalexitroot) for the bridge.
+    – [$\texttt{globalExitRoot}$](/tools/zkevm/architecture/protocol/transaction-life-cycle/transaction-batching/#globalexitroot) for the bridge.
 
     – $\texttt{blockHashL1}$, which is the L1 block hash when the `globalExitRoot` parameter was recorded by the L1 contract [`PolygonZkEVMGlobalExitRoot.sol`](https://github.com/0xPolygonHermez/zkevm-contracts/blob/main/contracts/PolygonZkEVMBridge.sol).
 
@@ -266,11 +266,11 @@ Below is the schematic diagram of the Aggregator in the Etrog upgrade.
 
 How to store all previous block-related and transaction-related data in the $\mathtt{BlockInfoTree}$?
 
-The $\mathtt{BlockInfoTree}$, being unique to each block, operates as a `Read`-`Write` sparse Merkle tree and functions similar to the [`L2StateTree`](../../architecture/proving-system/l2-state-tree) key-value structure.
+The $\mathtt{BlockInfoTree}$, being unique to each block, operates as a `Read`-`Write` sparse Merkle tree and functions similar to the [`L2StateTree`](/tools/zkevm/architecture/proving-system/l2-state-tree/) key-value structure.
 
 It’s also constructed using the Poseidon hash function.
 
-The keys utilized to position each data piece within the tree are also derived by applying the [Poseidon hash function](../proving-system/l2statetree-keys-and-values.md/#poseidon-inputs-and-outputs).
+The keys utilized to position each data piece within the tree are also derived by applying the [Poseidon hash function](/tools/zkevm/architecture/proving-system/l2statetree-keys-and-values/#poseidon-inputs-and-outputs).
 
 The output of the Poseidon hash function is given by:
 

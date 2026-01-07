@@ -19,19 +19,19 @@ As a Generic SM, it can be thought of as being composed of two parts:
 
 Instead of executing all the various computations on its own, the main SM achieves efficiency by delegating verification of complex computations to specialized secondary state machines. These are:
 
-1. [Storage SM](../storage-state-machine/index) which handles all storage-related computations (e.g., Create, Read, Update and Delete).
+1. [Storage SM](/tools/zkevm/architecture/zkprover/storage-state-machine/) which handles all storage-related computations (e.g., Create, Read, Update and Delete).
 
-2. [Arithmetic SM](../arithmetic-sm) which carries out elliptic curve arithmetic operations related to ECDSA.
+2. [Arithmetic SM](/tools/zkevm/architecture/zkprover/arithmetic-sm/) which carries out elliptic curve arithmetic operations related to ECDSA.
 
-3. [Binary SM](../binary-sm) which is responsible for performing all binary operations as the Executor requires.
+3. [Binary SM](/tools/zkevm/architecture/zkprover/binary-sm/) which is responsible for performing all binary operations as the Executor requires.
 
-4. [Memory SM](../memory-sm) which in the zkEVM plays the same role the EVM Memory plays in Ethereum.
+4. [Memory SM](/tools/zkevm/architecture/zkprover/memory-sm/) which in the zkEVM plays the same role the EVM Memory plays in Ethereum.
 
-5. [Keccak SM](../hashing-state-machines/keccakf-sm) which is a binary circuit that computes hash values of strings as instructed by the main SM. And, it is implemented within a special framework, detailed [here](../hashing-state-machines/keccak-framework).
+5. [Keccak SM](/tools/zkevm/architecture/zkprover/hashing-state-machines/keccakf-sm/) which is a binary circuit that computes hash values of strings as instructed by the main SM. And, it is implemented within a special framework, detailed [here](/tools/zkevm/architecture/zkprover/hashing-state-machines/keccak-framework/).
 
-6. [Poseidon SM](../hashing-state-machines/poseidon-sm) which specialises with computing hash values required in building Sparse Merkle trees as per the main SM instructions.
+6. [Poseidon SM](/tools/zkevm/architecture/zkprover/hashing-state-machines/poseidon-sm/) which specialises with computing hash values required in building Sparse Merkle trees as per the main SM instructions.
 
-There are other *auxiliary* state machines used in the zkProver; the [Padding-KK](../hashing-state-machines/paddingkk-sm), the [Padding-KK-Bit](../hashing-state-machines/paddingkk-bit-sm), the Padding-PG SM, the [Memory Align SM](../mem-align-sm), the [Bits2Field SM](../hashing-state-machines/bits2field-sm) and the ROM SM ([sm_rom.js](https://github.com/0xPolygonHermez/zkevm-proverjs/blob/main/src/sm/sm_rom.js)).
+There are other *auxiliary* state machines used in the zkProver; the [Padding-KK](/tools/zkevm/architecture/zkprover/hashing-state-machines/paddingkk-sm/), the [Padding-KK-Bit](/tools/zkevm/architecture/zkprover/hashing-state-machines/paddingkk-bit-sm/), the Padding-PG SM, the [Memory Align SM](/tools/zkevm/architecture/zkprover/mem-align-sm/), the [Bits2Field SM](/tools/zkevm/architecture/zkprover/hashing-state-machines/bits2field-sm/) and the ROM SM ([sm_rom.js](https://github.com/0xPolygonHermez/zkevm-proverjs/blob/main/src/sm/sm_rom.js)).
 
 ## Algebraic processor
 
@@ -386,7 +386,7 @@ It is important to fill the $\texttt{A}\ \texttt{0...7}$ and $\texttt{B}\ \textt
 
 Binary SM executes and verifies the following operations - Addition $\texttt{ADD}$, Subtraction $\texttt{SUB}$, Less-than $\texttt{LT}$, Signed less-than $\texttt{SLT}$, Equals $\texttt{EQ}$, $\texttt{AND}$, $\texttt{OR}$, $\texttt{XOR}$ and $\texttt{NOT}$.
 
-The details on what these operations are, have been documented [here](../binary-sm).
+The details on what these operations are, have been documented [here](/tools/zkevm/architecture/zkprover/binary-sm/).
 
 #### Example
 

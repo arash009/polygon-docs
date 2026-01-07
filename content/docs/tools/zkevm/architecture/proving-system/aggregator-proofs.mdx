@@ -107,7 +107,7 @@ As mentioned earlier, the issue of running out of assigned resources is referred
 
 This error is specific to the Polygon zkEVM state machine design, where the execution trace has a fixed number of rows.
 
-The figure below depicts a simplified scenario of the OOC error for a [Keccak state machine](../zkprover/hashing-state-machines/keccakf-sm), where its arithmetization permits only up to four Keccak operations before exhausting the available rows.
+The figure below depicts a simplified scenario of the OOC error for a [Keccak state machine](/tools/zkevm/architecture/zkprover/hashing-state-machines/keccakf-sm/), where its arithmetization permits only up to four Keccak operations before exhausting the available rows.
 
 So, an OOC error occurs if a transaction invokes five or more Keccak operations.
 

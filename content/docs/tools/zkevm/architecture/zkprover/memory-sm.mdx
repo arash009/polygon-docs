@@ -85,7 +85,7 @@ For example, if we have the memory layout from Table 1, then we would have the m
 
 </center>
 
-The Memory SM uses this latter layout, the 32-byte word access, to check reads and writes. However, as previously mentioned, the EVM can read and write with offsets at a byte level. As a result, we will need to check the relationship between byte access and 32-byte word access. For these checks, we have another state machine called [Memory-align SM](mem-align-sm).
+The Memory SM uses this latter layout, the 32-byte word access, to check reads and writes. However, as previously mentioned, the EVM can read and write with offsets at a byte level. As a result, we will need to check the relationship between byte access and 32-byte word access. For these checks, we have another state machine called [Memory-align SM](/tools/zkevm/architecture/zkprover/mem-align-sm/).
 
 ## Design
 

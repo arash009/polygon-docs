@@ -13,7 +13,7 @@ First, a gates state machine is used to implement the Keccak-F SM. A binary circ
 
 Second, with regard to the Main SM, the Padding-KK SM, the Padding-KK-Bit SM, and the Bits2Field SM together provide a framework within which the Keccak-F SM is realized.
 
-Thirdly, the Keccak-F circuit is constructed in such a way that executing it once is effectively equivalent to operating forty-four ($44$) hashing circuits simultaneously, particularly in the first version of the zkEVM public testnet. For further information on how this parallelism technique is applied, see the [Bits2Field SM](bits2field-sm).
+Thirdly, the Keccak-F circuit is constructed in such a way that executing it once is effectively equivalent to operating forty-four ($44$) hashing circuits simultaneously, particularly in the first version of the zkEVM public testnet. For further information on how this parallelism technique is applied, see the [Bits2Field SM](/tools/zkevm/architecture/zkprover/hashing-state-machines/bits2field-sm/).
 
 The Keccak-F circuit is briefly described in this article, along with a thorough explanation of the widely used Keccak-256 hash function and its specific parameters as they apply to the Polygon zkEVM implementation.
 

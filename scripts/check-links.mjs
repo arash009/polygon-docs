@@ -13,6 +13,7 @@ function getArg(name, fallback = null) {
 }
 
 const OUT_DIR = path.resolve(repoRoot, getArg('--out', 'out'));
+const PAGE_PREFIX = getArg('--page-prefix', null); // only scan pages whose route starts with this prefix
 const QUIET = args.includes('--quiet');
 const FAIL = args.includes('--fail'); // non-zero exit when broken links found
 const SHOW_OK = args.includes('--show-ok');
@@ -172,6 +173,7 @@ function main() {
 
   for (const absHtml of htmlPages) {
     const pageRoute = routeFromHtmlFile(absHtml);
+    if (PAGE_PREFIX && !pageRoute.startsWith(PAGE_PREFIX)) continue;
     const html = fs.readFileSync(absHtml, 'utf8');
     const hrefs = extractHrefs(html);
 

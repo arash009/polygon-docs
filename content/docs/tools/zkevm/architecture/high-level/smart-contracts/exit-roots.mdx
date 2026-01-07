@@ -82,7 +82,7 @@ uint8 private constant _LEAF_TYPE_ASSET = 0;
 uint8 private constant _LEAF_TYPE_MESSAGE = 1;
 ```
 
-Data in a leaf contains a Keccak256 hash of the metadata (ABI encoded metadata if any) and the following parameters (matched by publicly available transaction data as seen in the [bridge L1 to L2](../../unified-LxLy/bridging#l1-to-l2) documentation):
+Data in a leaf contains a Keccak256 hash of the metadata (ABI encoded metadata if any) and the following parameters (matched by publicly available transaction data as seen in the [bridge L1 to L2](/tools/zkevm/architecture/unified-LxLy/bridging/#l1-to-l2) documentation):
 
 ```solidity
 _addLeaf(
@@ -112,7 +112,7 @@ _addLeaf(
 
 ## Updating system state
 
-The system uses a set of [exit tree roots](exit-roots) to manage system state. Leaves of the trees point to transaction data such as detailed above.
+The system uses a set of [exit tree roots](/tools/zkevm/architecture/high-level/smart-contracts/exit-roots/) to manage system state. Leaves of the trees point to transaction data such as detailed above.
 
 Adding a new leaf to the tree triggers an update to the exit tree root which then propagates to an update on the global exit tree root.
 

@@ -125,7 +125,7 @@ The figure below depicts the structure of the Etrog upgrade's batches.
 
 ![Figure: Fork-ID 6 - batch approach](/img/zkEVM/rpc-batch-approach-forkid6.png)
 
-Read the [Etrog upgrade document](../protocol/etrog-upgrade) for further details and how it differs from the Dragonfruit upgrade.
+Read the [Etrog upgrade document](/tools/zkevm/architecture/protocol/etrog-upgrade/) for further details and how it differs from the Dragonfruit upgrade.
 
 ## Custom zkEVM endpoints
 
@@ -189,7 +189,7 @@ The `validateTx()` function performs the following preliminary checks:
 
 3. The transaction’s `chainID` is the same as the pool’s `chainID` (which is the `chainID` of the L2 Network) whenever `chainID` is not zero.
 
-4. The transaction string has an encoding that is accepted by the zkEVM. (See the [next subsection](./json-rpc-to-proof#zkevm-customized-transaction-encoding) for more details on this encoding.)
+4. The transaction string has an encoding that is accepted by the zkEVM. (See the [next subsection](/tools/zkevm/architecture/proving-system/json-rpc-to-proof/#zkevm-customized-transaction-encoding) for more details on this encoding.)
 5. The transaction sender’s address can be correctly retrieved from the transaction, using the `ecRecover` algorithm.
 
 6. The transaction size is not too large (more specifically, larger than 100132 bytes), to prevent DoS attacks.
@@ -204,7 +204,7 @@ The `validateTx()` function performs the following preliminary checks:
 
 11. The pool is not full (currently, the maximum number of elements in the queue of pending transactions is 1024).
 
-12. The gas price is not lower than the set _minimum gas price_. This is explained in more detail in the [Effective gas price section](../effective-gas/index).
+12. The gas price is not lower than the set _minimum gas price_. This is explained in more detail in the [Effective gas price section](/tools/zkevm/architecture/effective-gas/).
 
 13. The transaction sender account has enough funds to cover the costs
     
@@ -293,7 +293,7 @@ $$
 
 The $\texttt{parity}$ is expressed in the one-byte $\texttt{v}$ parameter that can take the pre-EIP155 $\texttt{parity}$ values: 27 and 28.
 
-The parameter $\texttt{effectivePercentage}$ is a zkEVM-specific parameter related to the [gas fee system](../effective-gas/index).
+The parameter $\texttt{effectivePercentage}$ is a zkEVM-specific parameter related to the [gas fee system](/tools/zkevm/architecture/effective-gas/).
 
 Since the transaction signature is the same, it is easy to transform standard transactions into the zkEVM's custom format and vice-versa. Find JS utilities for carrying out these transformations in the [utilities](https://github.com/0xPolygonHermez/zkevm-commonjs/blob/main/src/processor-utils.js).
 
@@ -305,7 +305,7 @@ The function performs a _transaction estimation pre-execution_, which involves e
 
 If an out-of-counters (OCC) error occurs, the transaction is not added to the PoolDB but rather discarded.
 
-Further details on this are discussed in the [effective gas fee document](../effective-gas/index).
+Further details on this are discussed in the [effective gas fee document](/tools/zkevm/architecture/effective-gas/).
 
 Otherwise, a successful _transaction estimation pre-execution_ results in the transactions being stored in the PoolDB.
 
