@@ -1,0 +1,14 @@
+{
+  "title": "zkEVM",
+  "description": "Zero-knowledge rollup documentation and protocol deep-dives",
+  "pages": [
+    "index",
+    "overview",
+    "get-started",
+    "concepts",
+    "architecture",
+    "spec",
+    "how-to",
+    "matic-js"
+  ]
+}

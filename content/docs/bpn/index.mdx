@@ -1,0 +1,71 @@
+---
+title: Borderless Payments Network (BPN) Money Movement API
+description: API-driven orchestration for inexpensive, fast, borderless, and programmable cross-border money movement.
+---
+
+Move money across borders with **predictable, low fees** and **24/7 settlement** using stablecoins on Polygon. BPN provides an API interface that makes cross-border money movement inexpensive, fast, and programmable—without the complexity of traditional correspondent banking networks.
+
+## Why BPN?
+
+Traditional cross-border money movement is encumbered by high costs, multi-day transfer times, banking hours limitations, and complex multi-hop networks. BPN solves this with:
+
+- **Consistent complexity** — One API for all corridors
+- **Predictable, low fees** — Transparent pricing without hidden margins
+- **24/7 onchain settlement** — No banking hours or timezone delays
+- **Variety of global on/offramp partners** — Access to corridors worldwide
+- **Optionality for transit currency** — Choose how funds move
+- **Dollar access and option to hold** — USD stablecoin support
+- **Programmable movement** — Integrate into workflows and automations
+
+## How it works
+
+BPN allows users to orchestrate end-to-end or step-by-step through a **"stablecoin sandwich"** approach where senders and recipients may operate in fiat while taking advantage of stablecoin capabilities to enhance the transfer itself. This provides the benefits of blockchain speed and transparency while maintaining fiat interfaces for senders and recipients.
+
+**Basic flow**: Fiat on-ramp → Stablecoin transfer on Polygon → Fiat off-ramp
+
+## What you can build
+
+- **Cross-border money movement** — Send funds between countries with one API
+- **B2B & B2C platforms** — Enable money movement for your users
+- **Treasury operations** — Manage liquidity across global entities
+- **Remittances** — Help users send money home to families
+- **Supplier payments** — Pay international vendors and partners
+- **Recurring settlements** — Automated cross-border payments
+
+## Mental model
+
+BPN provides a small set of primitives that compose into end-to-end cross-border flows:
+
+| Object | What it represents | Example ID |
+| --- | --- | --- |
+| **User** | Your platform/business (the API client) | `usr_...` |
+| **Customer** | An end-user sender/recipient (individual or business) | `cus_...` |
+| **Account** | Virtual, custody, external accounts, or crypto wallets | `acct_...` |
+| **Wallet** | Crypto wallet on Polygon for stablecoin transfers | `wallet_...` |
+| **Card** | A tokenized debit card attached to a Customer | `card_...` |
+| **Transaction** | An immutable receipt for money movement | `txn_...` |
+| **Quote** | FX and fee quotes for on-ramp/off-ramp | `quo_...` |
+
+## API ergonomics
+
+- **REST + predictable IDs** (`cus_`, `acct_`, `txn_`)
+- **snake_case JSON**
+- **unix timestamps** (seconds since epoch)
+- **metadata** objects for your own identifiers
+- **cursor pagination** (`limit`, `starting_after`, `ending_before`)
+- **idempotency** for create/transfer actions via the `Idempotency-Key` header
+
+## Next steps
+
+- Start in the sandbox: **[Quickstart →](/bpn/quickstart/)**
+- Learn cross-border flows: **[Cross-border transfers →](/bpn/guides/cross-border/)**
+- Explore the API: **[API reference →](/bpn/api-reference/)**
+- Check availability: **[Availability →](/bpn/availability/)**
+
+<Callout type="tip">
+
+
+Want the spec? Download the OpenAPI file at **`/bpn/openapi.yaml`**.
+
+</Callout>
+

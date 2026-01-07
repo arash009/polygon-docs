@@ -1,0 +1,78 @@
+---
+title: Compliance & security
+description: KYC/KYB, AML posture, sanctions screening, audit trails, and data handling for cross-border transfers.
+---
+
+BPN is designed for compliant cross-border money movement. This section describes the compliance posture you should expect when integrating, including KYC/KYB requirements, financial crimes controls, and sanctions screening capabilities.
+
+<Callout type="warn">
+
+
+BPN does **not** support illicit use. Integrations should enforce strong identity verification, sanctions controls, and auditability.
+
+</Callout>
+
+
+## KYC / KYB lifecycle
+
+Customers have a `kyc_status` lifecycle:
+
+- `unverified` → `pending` → `verified`
+- `unverified` / `pending` → `rejected`
+
+During `pending`, BPN may request additional information or documents via:
+
+- API responses (`kyc_required`)
+- Webhooks (`customer.kyc_status.requires_action`)
+
+See: **[KYC guide →](/bpn/guides/kyc/)**
+
+## Sanctions and watchlist posture
+
+Typical controls include (implementation depends on corridor):
+
+- sanctions screening on customers and counterparties
+- adverse media / PEP risk flags (where applicable)
+- transaction monitoring and velocity rules
+- block/hold flows when policy thresholds are met
+
+When a transaction is held for review, you may see:
+
+- `transaction.status = processing` longer than expected
+- `risk_flags` updated on Customer
+- `transaction.failed` with a compliance-related code in severe cases
+
+## Audit trails
+
+BPN emits immutable ledger-style **Transaction** objects for money movement.
+You should additionally keep your own audit trail:
+
+- the user action in your app (who clicked what)
+- the idempotency key you generated
+- the BPN `request_id` and resource IDs
+
+## Data handling
+
+Recommended practices:
+
+- Encrypt secrets at rest (API keys, webhook secrets)
+- Restrict access to PII in logs
+- Never store raw card data (use tokenization)
+- Use HTTPS everywhere; validate TLS certificates
+- Rotate keys on a schedule and after incidents
+
+## Principle of least privilege
+
+If your organization supports multiple teams/environments:
+
+- separate sandbox and live keys
+- separate keys per service (API worker vs admin tooling)
+- separate webhook endpoints for test vs live
+
+## Incident response
+
+Build for safe failure:
+
+- use idempotency keys for all POST operations that move money
+- reconcile via webhooks + polling
+- implement timeouts and retries for 429/5xx only

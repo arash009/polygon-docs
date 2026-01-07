@@ -3,7 +3,7 @@ import path from 'node:path';
 
 const repo = process.cwd();
 const srcRoot = path.join(repo, 'old-docs', 'docs', 'zkEVM');
-const destRoot = path.join(repo, 'content', 'docs', 'zkevm');
+const destRoot = path.join(repo, 'content', 'docs', 'tools', 'zkevm');
 
 function ensureDir(p) {
   fs.mkdirSync(p, { recursive: true });
@@ -143,10 +143,10 @@ function fixImagePaths(s) {
 }
 
 function fixContextLinks(s) {
-  // Turn links like ../zkEVM/... or ../../zkEVM/... into /zkevm/...
+  // Turn links like ../zkEVM/... or ../../zkEVM/... into /tools/zkevm/...
   return s
-    .replace(/\]\((?:\.\.\/)+zkEVM\//g, '](/zkevm/')
-    .replace(/\]\((?:\.\.\/)+zkevm\//g, '](/zkevm/');
+    .replace(/\]\((?:\.\.\/)+zkEVM\//g, '](/tools/zkevm/')
+    .replace(/\]\((?:\.\.\/)+zkevm\//g, '](/tools/zkevm/');
 }
 
 function stripMdExtFromLinks(s) {

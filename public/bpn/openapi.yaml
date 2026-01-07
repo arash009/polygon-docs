@@ -1,0 +1,2216 @@
+openapi: 3.1.0
+info:
+  title: Borderless Payments Network (BPN) Money Movement API
+  version: "2025-01-01"
+  summary: Unified bank-rail and stablecoin money movement for B2B2B and B2B2C platforms.
+  description: |
+    Borderless Payments Network (BPN) is a fictional Money Movement API.
+
+    It supports:
+    - Fiat → crypto on-ramping (stablecoin settlement)
+    - Crypto → fiat off-ramping
+    - Bank-rail transfers (ACH, Wire, FedNow, SWIFT)
+    - Card attachment (tokenized debit cards)
+    - KYC/KYB + AML-oriented flows for individuals and businesses
+
+    ## Conventions
+    - JSON keys are snake_case
+    - Timestamps are unix seconds (UTC)
+    - Amounts are integers in minor units (e.g., cents) unless otherwise noted
+    - List endpoints use cursor pagination (limit, starting_after, ending_before)
+    - Idempotency is supported via the Idempotency-Key header on create/move endpoints
+
+servers:
+  - url: https://api.sandbox.polygon.technology/v1
+    description: Sandbox (test mode)
+  - url: https://api.polygon.technology/v1
+    description: Live (production)
+
+security:
+  - BearerAuth: []
+
+tags:
+  - name: User
+    description: Your Polygon API user account used for all Polygon services.
+  - name: Customers
+    description: End-user senders/recipients (individuals or businesses).
+  - name: Accounts
+    description: Virtual, custody, external accounts, and crypto wallets with bank details and supported rails.
+  - name: Cards
+    description: Tokenized debit cards attached to customers.
+  - name: Quotes
+    description: FX and fee quotes used to lock pricing for on-ramp/off-ramp.
+  - name: Transactions
+    description: Immutable receipts for all money movement.
+  - name: Files
+    description: File uploads used for KYC document submission.
+
+paths:
+  /user:
+    get:
+      tags: [User]
+      summary: Retrieve the authenticated User
+      operationId: getUser
+      parameters:
+        - $ref: "#/components/parameters/BPNVersion"
+      responses:
+        "200":
+          description: OK
+          headers:
+            Request-Id:
+              $ref: "#/components/headers/RequestId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "500":
+          $ref: "#/components/responses/ServerError"
+    patch:
+      tags: [User]
+      summary: Update User settings and webhook configuration
+      operationId: updateUser
+      parameters:
+        - $ref: "#/components/parameters/BPNVersion"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserUpdateRequest"
+      responses:
+        "200":
+          description: Updated
+          headers:
+            Request-Id:
+              $ref: "#/components/headers/RequestId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/UnprocessableEntity"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /customers:
+    post:
+      tags: [Customers]
+      summary: Create a Customer
+      operationId: createCustomer
+      parameters:
+        - $ref: "#/components/parameters/BPNVersion"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CustomerCreateRequest"
+      responses:
+        "201":
+          description: Created
+          headers:
+            Request-Id:
+              $ref: "#/components/headers/RequestId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Customer"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/UnprocessableEntity"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "500":
+          $ref: "#/components/responses/ServerError"
+    get:
+      tags: [Customers]
+      summary: List Customers
+      operationId: listCustomers
+      parameters:
+        - $ref: "#/components/parameters/BPNVersion"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/StartingAfter"
+        - $ref: "#/components/parameters/EndingBefore"
+        - name: type
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/CustomerType"
+        - name: kyc_status
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/KycStatus"
+      responses:
+        "200":
+          description: OK
+          headers:
+            Request-Id:
+              $ref: "#/components/headers/RequestId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomerList"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /customers/{customer_id}:
+    parameters:
+      - $ref: "#/components/parameters/CustomerId"
+    get:
+      tags: [Customers]
+      summary: Retrieve a Customer
+      operationId: getCustomer
+      parameters:
+        - $ref: "#/components/parameters/BPNVersion"
+      responses:
+        "200":
+          description: OK
+          headers:
+            Request-Id:
+              $ref: "#/components/headers/RequestId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Customer"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "500":
+          $ref: "#/components/responses/ServerError"
+    patch:
+      tags: [Customers]
+      summary: Update a Customer
+      operationId: updateCustomer
+      parameters:
+        - $ref: "#/components/parameters/BPNVersion"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CustomerUpdateRequest"
+      responses:
+        "200":
+          description: Updated
+          headers:
+            Request-Id:
+              $ref: "#/components/headers/RequestId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Customer"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/UnprocessableEntity"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /customers/{customer_id}/kyc/submit:
+    parameters:
+      - $ref: "#/components/parameters/CustomerId"
+    post:
+      tags: [Customers]
+      summary: Submit KYC/KYB information
+      operationId: submitCustomerKyc
+      parameters:
+        - $ref: "#/components/parameters/BPNVersion"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/KycSubmitRequest"
+      responses:
+        "200":
+          description: Accepted
+          headers:
+            Request-Id:
+              $ref: "#/components/headers/RequestId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Customer"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/UnprocessableEntity"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /customers/{customer_id}/accounts:
+    parameters:
+      - $ref: "#/components/parameters/CustomerId"
+    post:
+      tags: [Accounts]
+      summary: Create an Account for a Customer
+      operationId: createCustomerAccount
+      parameters:
+        - $ref: "#/components/parameters/BPNVersion"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AccountCreateRequest"
+      responses:
+        "201":
+          description: Created
+          headers:
+            Request-Id:
+              $ref: "#/components/headers/RequestId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Account"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/UnprocessableEntity"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "500":
+          $ref: "#/components/responses/ServerError"
+    get:
+      tags: [Accounts]
+      summary: List Accounts for a Customer
+      operationId: listCustomerAccounts
+      parameters:
+        - $ref: "#/components/parameters/BPNVersion"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/StartingAfter"
+        - $ref: "#/components/parameters/EndingBefore"
+      responses:
+        "200":
+          description: OK
+          headers:
+            Request-Id:
+              $ref: "#/components/headers/RequestId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccountList"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /accounts:
+    post:
+      tags: [Accounts]
+      summary: Create an Account owned by the User
+      operationId: createAccount
+      parameters:
+        - $ref: "#/components/parameters/BPNVersion"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AccountCreateRequest"
+      responses:
+        "201":
+          description: Created
+          headers:
+            Request-Id:
+              $ref: "#/components/headers/RequestId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Account"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/UnprocessableEntity"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "500":
+          $ref: "#/components/responses/ServerError"
+    get:
+      tags: [Accounts]
+      summary: List Accounts
+      operationId: listAccounts
+      parameters:
+        - $ref: "#/components/parameters/BPNVersion"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/StartingAfter"
+        - $ref: "#/components/parameters/EndingBefore"
+      responses:
+        "200":
+          description: OK
+          headers:
+            Request-Id:
+              $ref: "#/components/headers/RequestId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccountList"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /accounts/{account_id}:
+    parameters:
+      - $ref: "#/components/parameters/AccountId"
+    get:
+      tags: [Accounts]
+      summary: Retrieve an Account
+      operationId: getAccount
+      parameters:
+        - $ref: "#/components/parameters/BPNVersion"
+      responses:
+        "200":
+          description: OK
+          headers:
+            Request-Id:
+              $ref: "#/components/headers/RequestId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Account"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /accounts/{account_id}/bank_details:
+    parameters:
+      - $ref: "#/components/parameters/AccountId"
+    post:
+      tags: [Accounts]
+      summary: Regenerate bank details (where applicable)
+      operationId: regenerateBankDetails
+      parameters:
+        - $ref: "#/components/parameters/BPNVersion"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+      responses:
+        "200":
+          description: Updated
+          headers:
+            Request-Id:
+              $ref: "#/components/headers/RequestId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Account"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/UnprocessableEntity"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /customers/{customer_id}/cards:
+    parameters:
+      - $ref: "#/components/parameters/CustomerId"
+    post:
+      tags: [Cards]
+      summary: Attach a card to a Customer (tokenized)
+      operationId: attachCard
+      parameters:
+        - $ref: "#/components/parameters/BPNVersion"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CardAttachRequest"
+      responses:
+        "201":
+          description: Attached
+          headers:
+            Request-Id:
+              $ref: "#/components/headers/RequestId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Card"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/UnprocessableEntity"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "500":
+          $ref: "#/components/responses/ServerError"
+    get:
+      tags: [Cards]
+      summary: List cards for a Customer
+      operationId: listCards
+      parameters:
+        - $ref: "#/components/parameters/BPNVersion"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/StartingAfter"
+        - $ref: "#/components/parameters/EndingBefore"
+      responses:
+        "200":
+          description: OK
+          headers:
+            Request-Id:
+              $ref: "#/components/headers/RequestId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CardList"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /customers/{customer_id}/cards/{card_id}:
+    parameters:
+      - $ref: "#/components/parameters/CustomerId"
+      - $ref: "#/components/parameters/CardId"
+    get:
+      tags: [Cards]
+      summary: Retrieve a card
+      operationId: getCard
+      parameters:
+        - $ref: "#/components/parameters/BPNVersion"
+      responses:
+        "200":
+          description: OK
+          headers:
+            Request-Id:
+              $ref: "#/components/headers/RequestId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Card"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "500":
+          $ref: "#/components/responses/ServerError"
+    delete:
+      tags: [Cards]
+      summary: Detach a card
+      operationId: detachCard
+      parameters:
+        - $ref: "#/components/parameters/BPNVersion"
+      responses:
+        "200":
+          description: Detached
+          headers:
+            Request-Id:
+              $ref: "#/components/headers/RequestId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Card"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /quotes:
+    post:
+      tags: [Quotes]
+      summary: Create a quote
+      operationId: createQuote
+      parameters:
+        - $ref: "#/components/parameters/BPNVersion"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QuoteCreateRequest"
+      responses:
+        "201":
+          description: Created
+          headers:
+            Request-Id:
+              $ref: "#/components/headers/RequestId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Quote"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/UnprocessableEntity"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /quotes/{quote_id}:
+    parameters:
+      - $ref: "#/components/parameters/QuoteId"
+    get:
+      tags: [Quotes]
+      summary: Retrieve a quote
+      operationId: getQuote
+      parameters:
+        - $ref: "#/components/parameters/BPNVersion"
+      responses:
+        "200":
+          description: OK
+          headers:
+            Request-Id:
+              $ref: "#/components/headers/RequestId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Quote"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /transactions:
+    post:
+      tags: [Transactions]
+      summary: Create a transaction
+      operationId: createTransaction
+      parameters:
+        - $ref: "#/components/parameters/BPNVersion"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransactionCreateRequest"
+      responses:
+        "201":
+          description: Created
+          headers:
+            Request-Id:
+              $ref: "#/components/headers/RequestId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/UnprocessableEntity"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "500":
+          $ref: "#/components/responses/ServerError"
+    get:
+      tags: [Transactions]
+      summary: List transactions
+      operationId: listTransactions
+      parameters:
+        - $ref: "#/components/parameters/BPNVersion"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/StartingAfter"
+        - $ref: "#/components/parameters/EndingBefore"
+        - name: type
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/TransactionType"
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/TransactionStatus"
+      responses:
+        "200":
+          description: OK
+          headers:
+            Request-Id:
+              $ref: "#/components/headers/RequestId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransactionList"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /transactions/{transaction_id}:
+    parameters:
+      - $ref: "#/components/parameters/TransactionId"
+    get:
+      tags: [Transactions]
+      summary: Retrieve a transaction
+      operationId: getTransaction
+      parameters:
+        - $ref: "#/components/parameters/BPNVersion"
+      responses:
+        "200":
+          description: OK
+          headers:
+            Request-Id:
+              $ref: "#/components/headers/RequestId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /transactions/{transaction_id}/cancel:
+    parameters:
+      - $ref: "#/components/parameters/TransactionId"
+    post:
+      tags: [Transactions]
+      summary: Cancel a transaction (if not settled)
+      operationId: cancelTransaction
+      parameters:
+        - $ref: "#/components/parameters/BPNVersion"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+      responses:
+        "200":
+          description: Canceled (or already terminal)
+          headers:
+            Request-Id:
+              $ref: "#/components/headers/RequestId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/UnprocessableEntity"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /files:
+    post:
+      tags: [Files]
+      summary: Upload a file (for KYC documents)
+      operationId: createFile
+      parameters:
+        - $ref: "#/components/parameters/BPNVersion"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [purpose, file]
+              properties:
+                purpose:
+                  type: string
+                  description: File purpose.
+                  enum: [kyc_document]
+                file:
+                  type: string
+                  format: binary
+      responses:
+        "201":
+          description: Created
+          headers:
+            Request-Id:
+              $ref: "#/components/headers/RequestId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/File"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/UnprocessableEntity"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /files/{file_id}:
+    parameters:
+      - $ref: "#/components/parameters/FileId"
+    get:
+      tags: [Files]
+      summary: Retrieve file metadata
+      operationId: getFile
+      parameters:
+        - $ref: "#/components/parameters/BPNVersion"
+      responses:
+        "200":
+          description: OK
+          headers:
+            Request-Id:
+              $ref: "#/components/headers/RequestId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/File"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+webhooks:
+  transaction.updated:
+    post:
+      summary: Transaction updated
+      operationId: webhookTransactionUpdated
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Event"
+      responses:
+        "200":
+          description: Return 2xx to acknowledge receipt
+  customer.kyc_status.updated:
+    post:
+      summary: Customer KYC status updated
+      operationId: webhookCustomerKycUpdated
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Event"
+      responses:
+        "200":
+          description: Return 2xx to acknowledge receipt
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: APIKey
+
+  headers:
+    RequestId:
+      description: Unique ID for the API request (log this for support).
+      schema:
+        type: string
+        examples: [req_6m2qz1a0p9c8]
+
+  parameters:
+    BPNVersion:
+      name: BPN-Version
+      in: header
+      required: false
+      description: Optional API version override (date-based).
+      schema:
+        type: string
+        examples: ["2025-01-01"]
+
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      description: |
+        A unique key (typically a UUID) to make create/move operations idempotent.
+        Reuse the same key when retrying after timeouts to prevent duplicates.
+      schema:
+        type: string
+        maxLength: 255
+
+    Limit:
+      name: limit
+      in: query
+      required: false
+      description: Number of items to return (1–100).
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 25
+
+    StartingAfter:
+      name: starting_after
+      in: query
+      required: false
+      description: Cursor for pagination (return items after this ID).
+      schema:
+        type: string
+
+    EndingBefore:
+      name: ending_before
+      in: query
+      required: false
+      description: Cursor for pagination (return items before this ID).
+      schema:
+        type: string
+
+    CustomerId:
+      name: customer_id
+      in: path
+      required: true
+      schema:
+        type: string
+        pattern: "^cus_[a-z0-9]+$"
+
+    AccountId:
+      name: account_id
+      in: path
+      required: true
+      schema:
+        type: string
+        pattern: "^acct_[a-z0-9]+$"
+
+    CardId:
+      name: card_id
+      in: path
+      required: true
+      schema:
+        type: string
+        pattern: "^card_[a-z0-9]+$"
+
+    TransactionId:
+      name: transaction_id
+      in: path
+      required: true
+      schema:
+        type: string
+        pattern: "^txn_[a-z0-9]+$"
+
+    QuoteId:
+      name: quote_id
+      in: path
+      required: true
+      schema:
+        type: string
+        pattern: "^quo_[a-z0-9]+$"
+
+    FileId:
+      name: file_id
+      in: path
+      required: true
+      schema:
+        type: string
+        pattern: "^file_[a-z0-9]+$"
+
+  responses:
+    Unauthorized:
+      description: Authentication failed
+      headers:
+        Request-Id:
+          $ref: "#/components/headers/RequestId"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          examples:
+            invalid_key:
+              value:
+                error:
+                  type: authentication_error
+                  code: authentication_failed
+                  message: Invalid API key
+                  param: null
+                request_id: req_abc123
+
+    NotFound:
+      description: Resource not found
+      headers:
+        Request-Id:
+          $ref: "#/components/headers/RequestId"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+
+    Conflict:
+      description: Conflict (e.g., idempotency key reuse with different parameters)
+      headers:
+        Request-Id:
+          $ref: "#/components/headers/RequestId"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+
+    UnprocessableEntity:
+      description: Validation error
+      headers:
+        Request-Id:
+          $ref: "#/components/headers/RequestId"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+
+    RateLimited:
+      description: Too many requests
+      headers:
+        Request-Id:
+          $ref: "#/components/headers/RequestId"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          examples:
+            rate_limited:
+              value:
+                error:
+                  type: rate_limit_error
+                  code: rate_limit_exceeded
+                  message: Too many requests
+                  param: null
+                request_id: req_rl_1
+
+    ServerError:
+      description: Unexpected server error
+      headers:
+        Request-Id:
+          $ref: "#/components/headers/RequestId"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+
+  schemas:
+    # ---------- Common ----------
+    ObjectName:
+      type: string
+      description: Resource type discriminator.
+
+    Metadata:
+      type: object
+      description: Free-form key/value pairs for your own identifiers.
+      additionalProperties:
+        type: string
+      default: {}
+
+    Address:
+      type: object
+      additionalProperties: false
+      properties:
+        line1:
+          type: string
+        line2:
+          type:
+            - string
+            - "null"
+        city:
+          type: string
+        region:
+          type:
+            - string
+            - "null"
+          description: State/region/province.
+        postal_code:
+          type:
+            - string
+            - "null"
+        country:
+          type: string
+          description: ISO 3166-1 alpha-2.
+      required: [line1, city, country]
+
+    ErrorType:
+      type: string
+      enum:
+        - authentication_error
+        - permission_error
+        - invalid_request_error
+        - rate_limit_error
+        - api_error
+
+    ErrorCode:
+      type: string
+      description: Machine-readable error code.
+      examples:
+        - authentication_failed
+        - parameter_invalid
+        - resource_not_found
+        - rate_limit_exceeded
+
+    Error:
+      type: object
+      additionalProperties: false
+      properties:
+        type:
+          $ref: "#/components/schemas/ErrorType"
+        code:
+          $ref: "#/components/schemas/ErrorCode"
+        message:
+          type: string
+        param:
+          type:
+            - string
+            - "null"
+      required: [type, code, message, param]
+
+    ErrorResponse:
+      type: object
+      additionalProperties: false
+      properties:
+        error:
+          $ref: "#/components/schemas/Error"
+        request_id:
+          type: string
+      required: [error, request_id]
+
+    ListObject:
+      type: object
+      additionalProperties: false
+      properties:
+        object:
+          type: string
+          const: list
+        has_more:
+          type: boolean
+      required: [object, has_more]
+
+    # ---------- User ----------
+    UserStatus:
+      type: string
+      enum: [active, restricted, disabled]
+
+    User:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          pattern: "^usr_[a-z0-9]+$"
+        object:
+          type: string
+          const: user
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+          description: Contact email address
+        phone:
+          type: string
+          description: Contact phone number
+        business_type:
+          type: string
+          enum: [platform, merchant, other]
+        status:
+          $ref: "#/components/schemas/UserStatus"
+        settings:
+          type: object
+          additionalProperties: true
+        webhook_config:
+          type: object
+          additionalProperties: false
+          properties:
+            endpoints:
+              type: array
+              items:
+                type: object
+                additionalProperties: false
+                properties:
+                  id:
+                    type: string
+                  url:
+                    type: string
+                    format: uri
+                  status:
+                    type: string
+                    enum: [enabled, disabled]
+                required: [id, url, status]
+          required: [endpoints]
+        created:
+          type: integer
+          description: Unix seconds.
+        metadata:
+          $ref: "#/components/schemas/Metadata"
+      required: [id, object, name, business_type, status, settings, webhook_config, created, metadata]
+
+    UserUpdateRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+          description: Contact email address
+        phone:
+          type: string
+          description: Contact phone number
+        settings:
+          type: object
+          additionalProperties: true
+        webhook_config:
+          type: object
+          additionalProperties: false
+          properties:
+            endpoints:
+              type: array
+              items:
+                type: object
+                additionalProperties: false
+                properties:
+                  url:
+                    type: string
+                    format: uri
+                  status:
+                    type: string
+                    enum: [enabled, disabled]
+                required: [url, status]
+        metadata:
+          $ref: "#/components/schemas/Metadata"
+
+    # ---------- Customers ----------
+    CustomerType:
+      type: string
+      enum: [individual, business]
+
+    KycStatus:
+      type: string
+      enum: [unverified, pending, verified, rejected]
+
+    GovernmentIdType:
+      type: string
+      enum: [us_ssn_last4, national_id, passport, drivers_license, other]
+
+    IndividualKycInput:
+      type: object
+      additionalProperties: false
+      properties:
+        date_of_birth:
+          type: string
+          description: YYYY-MM-DD.
+        government_id:
+          type: object
+          additionalProperties: false
+          properties:
+            type:
+              $ref: "#/components/schemas/GovernmentIdType"
+            value:
+              type: string
+              description: Tokenized/partial value; do not send full ID when prohibited.
+          required: [type, value]
+        document_file_ids:
+          type: array
+          items:
+            type: string
+      required: [date_of_birth]
+
+    BusinessKybInput:
+      type: object
+      additionalProperties: false
+      properties:
+        legal_name:
+          type: string
+        registration_number:
+          type: string
+        tax_id:
+          type:
+            - string
+            - "null"
+        incorporation_country:
+          type: string
+        beneficial_owners:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              name:
+                type: string
+              date_of_birth:
+                type: string
+              ownership_percent:
+                type: number
+                minimum: 0
+                maximum: 100
+            required: [name, date_of_birth, ownership_percent]
+        controlling_person:
+          type: object
+          additionalProperties: false
+          properties:
+            name:
+              type: string
+            title:
+              type:
+                - string
+                - "null"
+            date_of_birth:
+              type: string
+          required: [name, date_of_birth]
+        document_file_ids:
+          type: array
+          items:
+            type: string
+      required: [legal_name, registration_number, incorporation_country]
+
+    KycProfile:
+      type: object
+      additionalProperties: false
+      properties:
+        individual:
+          anyOf:
+            - $ref: "#/components/schemas/IndividualKycInput"
+            - type: "null"
+        business:
+          anyOf:
+            - $ref: "#/components/schemas/BusinessKybInput"
+            - type: "null"
+        documents_required:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              type:
+                type: string
+                examples: [government_id_front, government_id_back, proof_of_address]
+              reason:
+                type: string
+            required: [type, reason]
+      required: [documents_required]
+
+    Customer:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          pattern: "^cus_[a-z0-9]+$"
+        object:
+          type: string
+          const: customer
+        type:
+          $ref: "#/components/schemas/CustomerType"
+        name:
+          type: string
+        email:
+          type:
+            - string
+            - "null"
+          format: email
+        phone:
+          type:
+            - string
+            - "null"
+        address:
+          $ref: "#/components/schemas/Address"
+        country:
+          type: string
+          description: ISO 3166-1 alpha-2.
+        kyc_profile:
+          $ref: "#/components/schemas/KycProfile"
+        kyc_status:
+          $ref: "#/components/schemas/KycStatus"
+        risk_flags:
+          type: array
+          items:
+            type: string
+        created:
+          type: integer
+        metadata:
+          $ref: "#/components/schemas/Metadata"
+      required:
+        - id
+        - object
+        - type
+        - name
+        - email
+        - phone
+        - address
+        - country
+        - kyc_profile
+        - kyc_status
+        - risk_flags
+        - created
+        - metadata
+
+    CustomerCreateRequest:
+      type: object
+      additionalProperties: false
+      required: [type, name, country, address]
+      properties:
+        type:
+          $ref: "#/components/schemas/CustomerType"
+        name:
+          type: string
+        email:
+          type:
+            - string
+            - "null"
+          format: email
+        phone:
+          type:
+            - string
+            - "null"
+        country:
+          type: string
+        address:
+          $ref: "#/components/schemas/Address"
+        metadata:
+          $ref: "#/components/schemas/Metadata"
+
+    CustomerUpdateRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+        email:
+          type:
+            - string
+            - "null"
+        phone:
+          type:
+            - string
+            - "null"
+        address:
+          $ref: "#/components/schemas/Address"
+        metadata:
+          $ref: "#/components/schemas/Metadata"
+
+    KycSubmitRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        individual:
+          $ref: "#/components/schemas/IndividualKycInput"
+        business:
+          $ref: "#/components/schemas/BusinessKybInput"
+      oneOf:
+        - required: [individual]
+        - required: [business]
+
+    CustomerList:
+      allOf:
+        - $ref: "#/components/schemas/ListObject"
+        - type: object
+          additionalProperties: false
+          properties:
+            data:
+              type: array
+              items:
+                $ref: "#/components/schemas/Customer"
+          required: [data]
+
+    # ---------- Accounts ----------
+    Rail:
+      type: string
+      enum: [ach, wire, fednow, swift]
+
+    AccountType:
+      type: string
+      enum: [virtual_account, custody_account, external_account, wallet]
+
+    AccountStatus:
+      type: string
+      enum: [active, pending, suspended, closed]
+
+    Owner:
+      type: object
+      additionalProperties: false
+      properties:
+        type:
+          type: string
+          enum: [user, customer]
+        user_id:
+          type:
+            - string
+            - "null"
+        customer_id:
+          type:
+            - string
+            - "null"
+      required: [type, user_id, customer_id]
+
+    BankDetails:
+      type: object
+      additionalProperties: false
+      properties:
+        country:
+          type: string
+        currency:
+          type: string
+        bank_name:
+          type:
+            - string
+            - "null"
+        routing_number:
+          type:
+            - string
+            - "null"
+        account_number:
+          type:
+            - string
+            - "null"
+          description: Present only for virtual accounts where allowed; handle carefully.
+        account_number_last4:
+          type:
+            - string
+            - "null"
+        iban:
+          type:
+            - string
+            - "null"
+        swift_bic:
+          type:
+            - string
+            - "null"
+        clabe:
+          type:
+            - string
+            - "null"
+          description: CLABE for Mexico bank accounts
+        account_holder_name:
+          type:
+            - string
+            - "null"
+          description: Account holder name for external accounts
+      required: [country, currency, bank_name, routing_number, account_number, account_number_last4, iban, swift_bic]
+
+    Balance:
+      type: object
+      additionalProperties: false
+      properties:
+        currency:
+          type: string
+        available:
+          type: integer
+        pending:
+          type: integer
+      required: [currency, available, pending]
+
+    WalletDetails:
+      type: object
+      additionalProperties: false
+      properties:
+        network:
+          type: string
+          description: Blockchain network (e.g., polygon)
+        address:
+          type: string
+          description: Blockchain address (0x format)
+        chain_id:
+          type: integer
+          description: Chain ID (e.g., 137 for Polygon mainnet)
+        supported_assets:
+          type: array
+          items:
+            type: string
+          description: Supported stablecoins (e.g., USDC, USDT)
+      required: [network, address, chain_id, supported_assets]
+
+    Account:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          pattern: "^acct_[a-z0-9]+$"
+        object:
+          type: string
+          const: account
+        type:
+          $ref: "#/components/schemas/AccountType"
+        owner:
+          $ref: "#/components/schemas/Owner"
+        bank_details:
+          anyOf:
+            - $ref: "#/components/schemas/BankDetails"
+            - type: "null"
+          description: Bank details for bank account types (virtual_account, custody_account, external_account)
+        wallet_details:
+          anyOf:
+            - $ref: "#/components/schemas/WalletDetails"
+            - type: "null"
+          description: Wallet details for wallet account type
+        destination_wallet:
+          anyOf:
+            - type: string
+              pattern: "^wallet_[a-z0-9]+$"
+            - type: "null"
+          description: Wallet ID where funds pushed into virtual_account are immediately converted to stablecoin and deposited
+        supported_rails:
+          type: array
+          items:
+            $ref: "#/components/schemas/Rail"
+        status:
+          $ref: "#/components/schemas/AccountStatus"
+        balances:
+          anyOf:
+            - type: array
+              items:
+                $ref: "#/components/schemas/Balance"
+            - type: "null"
+        created:
+          type: integer
+        metadata:
+          $ref: "#/components/schemas/Metadata"
+      required:
+        - id
+        - object
+        - type
+        - owner
+        - bank_details
+        - wallet_details
+        - destination_wallet
+        - supported_rails
+        - status
+        - balances
+        - created
+        - metadata
+
+    AccountCreateRequest:
+      type: object
+      additionalProperties: false
+      required: [type, supported_rails]
+      properties:
+        type:
+          $ref: "#/components/schemas/AccountType"
+        destination_wallet:
+          type: string
+          pattern: "^wallet_[a-z0-9]+$"
+          description: Required for virtual_account type. Wallet ID where funds will be converted to stablecoin and deposited.
+        supported_rails:
+          type: array
+          items:
+            $ref: "#/components/schemas/Rail"
+        country:
+          type: string
+          description: Country code for bank account types
+        currency:
+          type: string
+          description: Currency code for bank account types
+        bank_details:
+          type: object
+          additionalProperties: true
+          description: Bank details for external_account type
+        metadata:
+          $ref: "#/components/schemas/Metadata"
+
+    AccountList:
+      allOf:
+        - $ref: "#/components/schemas/ListObject"
+        - type: object
+          additionalProperties: false
+          properties:
+            data:
+              type: array
+              items:
+                $ref: "#/components/schemas/Account"
+          required: [data]
+
+    # ---------- Cards ----------
+    CardBrand:
+      type: string
+      enum: [visa, mastercard, amex, discover, other]
+
+    CardCheckStatus:
+      type: string
+      enum: [pass, fail, unavailable, unchecked]
+
+    CardStatus:
+      type: string
+      enum: [attached, detached, blocked]
+
+    CardChecks:
+      type: object
+      additionalProperties: false
+      properties:
+        cvc_check:
+          $ref: "#/components/schemas/CardCheckStatus"
+        address_line1_check:
+          $ref: "#/components/schemas/CardCheckStatus"
+        postal_code_check:
+          $ref: "#/components/schemas/CardCheckStatus"
+      required: [cvc_check, address_line1_check, postal_code_check]
+
+    Card:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          pattern: "^card_[a-z0-9]+$"
+        object:
+          type: string
+          const: card
+        customer_id:
+          type: string
+        brand:
+          $ref: "#/components/schemas/CardBrand"
+        last4:
+          type: string
+          minLength: 4
+          maxLength: 4
+        exp_month:
+          type: integer
+          minimum: 1
+          maximum: 12
+        exp_year:
+          type: integer
+        billing_address:
+          $ref: "#/components/schemas/Address"
+        checks:
+          $ref: "#/components/schemas/CardChecks"
+        status:
+          $ref: "#/components/schemas/CardStatus"
+        created:
+          type: integer
+      required:
+        - id
+        - object
+        - customer_id
+        - brand
+        - last4
+        - exp_month
+        - exp_year
+        - billing_address
+        - checks
+        - status
+        - created
+
+    CardAttachRequest:
+      type: object
+      additionalProperties: false
+      required: [token]
+      properties:
+        token:
+          type: string
+          description: Token created by an approved PCI-compliant tokenization flow.
+          examples: [tok_card_visa_4242]
+        billing_address:
+          $ref: "#/components/schemas/Address"
+
+    CardList:
+      allOf:
+        - $ref: "#/components/schemas/ListObject"
+        - type: object
+          additionalProperties: false
+          properties:
+            data:
+              type: array
+              items:
+                $ref: "#/components/schemas/Card"
+          required: [data]
+
+    # ---------- Quotes ----------
+    QuoteType:
+      type: string
+      enum: [onramp, offramp]
+
+    PaymentMethod:
+      type: string
+      enum: [ach, wire, fednow, swift, card, crypto]
+
+    FeeBreakdownItem:
+      type: object
+      additionalProperties: false
+      properties:
+        type:
+          type: string
+          examples: [network_fee, fx_fee, compliance_fee]
+        amount:
+          type: integer
+        currency:
+          type: string
+      required: [type, amount, currency]
+
+    Fees:
+      type: object
+      additionalProperties: false
+      properties:
+        total:
+          type: integer
+        currency:
+          type: string
+        breakdown:
+          type: array
+          items:
+            $ref: "#/components/schemas/FeeBreakdownItem"
+      required: [total, currency, breakdown]
+
+    QuoteDestination:
+      type: object
+      additionalProperties: false
+      properties:
+        type:
+          type: string
+          enum: [custody_account, external_wallet, bank_account]
+        country:
+          type:
+            - string
+            - "null"
+      required: [type, country]
+
+    Quote:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          pattern: "^quo_[a-z0-9]+$"
+        object:
+          type: string
+          const: quote
+        type:
+          $ref: "#/components/schemas/QuoteType"
+        amount:
+          anyOf:
+            - type: integer
+            - type: "null"
+        currency:
+          type: string
+        asset:
+          type: string
+        asset_amount:
+          anyOf:
+            - type: string
+            - type: "null"
+          description: Decimal string.
+        method:
+          $ref: "#/components/schemas/PaymentMethod"
+        exchange_rate:
+          type: string
+          description: Decimal string.
+        fees:
+          $ref: "#/components/schemas/Fees"
+        expires_at:
+          type: integer
+        created:
+          type: integer
+        metadata:
+          $ref: "#/components/schemas/Metadata"
+      required:
+        - id
+        - object
+        - type
+        - amount
+        - currency
+        - asset
+        - asset_amount
+        - method
+        - exchange_rate
+        - fees
+        - expires_at
+        - created
+        - metadata
+
+    QuoteCreateRequest:
+      type: object
+      additionalProperties: false
+      required: [type, currency, asset, method, destination]
+      properties:
+        type:
+          $ref: "#/components/schemas/QuoteType"
+        amount:
+          type: integer
+          description: Fiat amount in minor units (e.g., cents). Required for some flows.
+        asset_amount:
+          type: string
+          description: Stablecoin amount as a decimal string (e.g., "100.00"). Required for some flows.
+        currency:
+          type: string
+        asset:
+          type: string
+          examples: [USDC]
+        method:
+          $ref: "#/components/schemas/PaymentMethod"
+        destination:
+          $ref: "#/components/schemas/QuoteDestination"
+        metadata:
+          $ref: "#/components/schemas/Metadata"
+
+    # ---------- Transactions ----------
+    TransactionType:
+      type: string
+      enum:
+        - onramp
+        - offramp
+        - bank_payout
+        - bank_payin
+        - card_payin
+        - crypto_transfer
+        - internal_transfer
+        - fee
+        - reversal
+
+    TransactionStatus:
+      type: string
+      enum: [pending, processing, completed, failed, canceled]
+
+    Sender:
+      type: object
+      additionalProperties: false
+      properties:
+        customer_id:
+          anyOf:
+            - type: string
+            - type: "null"
+        account_id:
+          anyOf:
+            - type: string
+            - type: "null"
+        card_id:
+          anyOf:
+            - type: string
+            - type: "null"
+      required: [customer_id, account_id, card_id]
+
+    BankAccountRecipient:
+      type: object
+      additionalProperties: false
+      properties:
+        country:
+          type: string
+        currency:
+          type: string
+        routing_number:
+          anyOf:
+            - type: string
+            - type: "null"
+        account_number:
+          anyOf:
+            - type: string
+            - type: "null"
+          description: Provide only where required/allowed; do not log.
+        account_number_last4:
+          anyOf:
+            - type: string
+            - type: "null"
+        iban:
+          anyOf:
+            - type: string
+            - type: "null"
+        swift_bic:
+          anyOf:
+            - type: string
+            - type: "null"
+        account_holder_name:
+          type: string
+        beneficiary_address:
+          anyOf:
+            - $ref: "#/components/schemas/Address"
+            - type: "null"
+      required: [country, currency, routing_number, account_number, account_number_last4, iban, swift_bic, account_holder_name, beneficiary_address]
+
+    CryptoWalletRecipient:
+      type: object
+      additionalProperties: false
+      properties:
+        address:
+          type: string
+        network:
+          type: string
+          examples: [ethereum, solana]
+      required: [address, network]
+
+    Recipient:
+      type: object
+      additionalProperties: false
+      properties:
+        customer_id:
+          anyOf:
+            - type: string
+            - type: "null"
+        account_id:
+          anyOf:
+            - type: string
+            - type: "null"
+        bank_account:
+          anyOf:
+            - $ref: "#/components/schemas/BankAccountRecipient"
+            - type: "null"
+        crypto_wallet:
+          anyOf:
+            - $ref: "#/components/schemas/CryptoWalletRecipient"
+            - type: "null"
+      required: [customer_id, account_id, bank_account, crypto_wallet]
+
+    Amounts:
+      type: object
+      additionalProperties: false
+      properties:
+        amount:
+          anyOf:
+            - type: integer
+            - type: "null"
+          description: Fiat amount in minor units.
+        currency:
+          anyOf:
+            - type: string
+            - type: "null"
+        asset:
+          anyOf:
+            - type: string
+            - type: "null"
+        asset_amount:
+          anyOf:
+            - type: string
+            - type: "null"
+          description: Decimal string.
+      required: [amount, currency, asset, asset_amount]
+
+    Transaction:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          pattern: "^txn_[a-z0-9]+$"
+        object:
+          type: string
+          const: transaction
+        type:
+          $ref: "#/components/schemas/TransactionType"
+        status:
+          $ref: "#/components/schemas/TransactionStatus"
+        sender:
+          $ref: "#/components/schemas/Sender"
+        recipient:
+          $ref: "#/components/schemas/Recipient"
+        amounts:
+          $ref: "#/components/schemas/Amounts"
+        method:
+          $ref: "#/components/schemas/PaymentMethod"
+        fees:
+          $ref: "#/components/schemas/Fees"
+        exchange_rate:
+          anyOf:
+            - type: string
+            - type: "null"
+        transaction_hash:
+          anyOf:
+            - type: string
+            - type: "null"
+        bank_trace_id:
+          anyOf:
+            - type: string
+            - type: "null"
+        idempotency_key:
+          anyOf:
+            - type: string
+            - type: "null"
+        failure_code:
+          anyOf:
+            - type: string
+            - type: "null"
+        failure_message:
+          anyOf:
+            - type: string
+            - type: "null"
+        created:
+          type: integer
+        completed_at:
+          anyOf:
+            - type: integer
+            - type: "null"
+        metadata:
+          $ref: "#/components/schemas/Metadata"
+      required:
+        - id
+        - object
+        - type
+        - status
+        - sender
+        - recipient
+        - amounts
+        - method
+        - fees
+        - exchange_rate
+        - transaction_hash
+        - bank_trace_id
+        - idempotency_key
+        - failure_code
+        - failure_message
+        - created
+        - completed_at
+        - metadata
+
+    TransactionCreateRequest:
+      type: object
+      additionalProperties: false
+      required: [type]
+      properties:
+        type:
+          $ref: "#/components/schemas/TransactionType"
+        quote_id:
+          anyOf:
+            - type: string
+            - type: "null"
+        amount:
+          type: integer
+          description: Fiat amount (minor units).
+        currency:
+          type: string
+        asset:
+          type: string
+          description: Stablecoin symbol, e.g., USDC.
+        asset_amount:
+          type: string
+          description: Stablecoin amount as decimal string.
+        method:
+          $ref: "#/components/schemas/PaymentMethod"
+        sender:
+          $ref: "#/components/schemas/Sender"
+        recipient:
+          $ref: "#/components/schemas/Recipient"
+        metadata:
+          $ref: "#/components/schemas/Metadata"
+
+    TransactionList:
+      allOf:
+        - $ref: "#/components/schemas/ListObject"
+        - type: object
+          additionalProperties: false
+          properties:
+            data:
+              type: array
+              items:
+                $ref: "#/components/schemas/Transaction"
+          required: [data]
+
+    # ---------- Files ----------
+    File:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          pattern: "^file_[a-z0-9]+$"
+        object:
+          type: string
+          const: file
+        purpose:
+          type: string
+          enum: [kyc_document]
+        filename:
+          type: string
+        mime_type:
+          type: string
+        size:
+          type: integer
+        created:
+          type: integer
+      required: [id, object, purpose, filename, mime_type, size, created]
+
+    # ---------- Webhooks ----------
+    Event:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          pattern: "^evt_[a-z0-9]+$"
+        object:
+          type: string
+          const: event
+        type:
+          type: string
+          description: Event type, e.g., transaction.updated.
+        created:
+          type: integer
+        livemode:
+          type: boolean
+        data:
+          type: object
+          additionalProperties: false
+          properties:
+            object:
+              anyOf:
+                - $ref: "#/components/schemas/Customer"
+                - $ref: "#/components/schemas/Account"
+                - $ref: "#/components/schemas/Card"
+                - $ref: "#/components/schemas/Quote"
+                - $ref: "#/components/schemas/Transaction"
+                - $ref: "#/components/schemas/File"
+          required: [object]
+      required: [id, object, type, created, livemode, data]

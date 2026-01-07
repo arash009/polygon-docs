@@ -2,12 +2,12 @@ import { baseOptions } from '@/lib/layout.shared';
 import { source } from '@/lib/source';
 import { cn } from '@/lib/cn';
 import { getSidebarTabs } from 'fumadocs-ui/utils/get-sidebar-tabs';
-import { Banknote, ExternalLink, Hexagon, Layers, Shield, Wrench, Smartphone } from 'lucide-react';
+import { Banknote, ExternalLink, Globe, Hexagon, Layers, Shield, Wrench, Smartphone } from 'lucide-react';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'The Polygon Knowledge Layer',
+  title: 'Polygon Docs',
   description:
     'Technical documentation and knowledge resources for Polygon protocols and scaling technologies.',
 };
@@ -32,6 +32,8 @@ function getLandingItems(): LandingItem[] {
           return { ...option, icon: <Shield /> };
         case 'tools':
           return { ...option, icon: <Wrench /> };
+        case 'bpn':
+          return { ...option, icon: <Globe /> };
         case 'zkevm':
           return { ...option, icon: <Hexagon /> };
         case 'flutter':
@@ -157,7 +159,7 @@ export default function HomePage() {
         <div className="grid items-center gap-10 md:grid-cols-2">
           <div>
             <h1 className="text-4xl font-semibold tracking-tight md:text-5xl">
-              The Polygon Knowledge Layer
+              Polygon Docs
             </h1>
             <div className="mt-4 text-lg text-fd-muted-foreground">
               Welcome to the technical documentation and knowledge resources for

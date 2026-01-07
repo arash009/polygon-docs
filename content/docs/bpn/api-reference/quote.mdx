@@ -1,0 +1,21 @@
+---
+title: Quote
+description: FX and fee quotes used to lock pricing for cross-border transfers.
+---
+
+Quotes lock conversion rates and estimated fees for a short time window, providing predictable pricing for cross-border money movement. Use quotes before creating on-ramp or off-ramp transactions to ensure transparent, locked-in rates.
+
+## Atributes
+
+Quotes provide pricing information for on-ramp and off-ramp transactions, including:
+
+- Exchange rates
+- Fee estimates
+- Expiration timestamps
+- Asset and currency details
+
+## Endpoints
+
+- `POST /quotes` — create a quote (**idempotent**)
+- `GET /quotes/{quote_id}` — retrieve a quote
+

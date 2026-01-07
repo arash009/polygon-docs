@@ -1,5 +1,5 @@
 ---
-repo: 0xPolygon/agentic-docs
+repo: 0xPolygon/polygon-docs
 media_path: /public
 website_url: https://agentic-docs.polygon.technology
 collections:

@@ -1,0 +1,14 @@
+{
+  "title": "API reference",
+  "pages": [
+    "index",
+    "user",
+    "customer",
+    "account",
+    "wallet",
+    "card",
+    "transaction",
+    "quote",
+    "file"
+  ]
+}

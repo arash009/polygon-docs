@@ -1,0 +1,58 @@
+---
+title: User
+description: Your Polygon API user account used for all Polygon services.
+---
+
+The User object represents your Polygon API user account, which is used across all Polygon services. This is the authenticated business or platform that integrates with BPN's Money Movement API. Your User account serves as the top-level entity for all API operations, customer management, and configuration.
+
+## Atributes
+
+**Key fields**
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `id` | string | `usr_...` |
+| `name` | string | Display name |
+| `email` | string | Contact email address |
+| `phone` | string | Contact phone number |
+| `business_type` | string | `platform`, `merchant`, etc. |
+| `status` | string | `active`, `restricted`, `disabled` |
+| `webhook_config` | object | Endpoint + secret references |
+| `settings` | object | Feature flags, settlement preferences |
+| `created` | integer | Unix seconds |
+| `metadata` | object | Free-form |
+
+**Example**
+
+```json
+{
+  "id": "usr_3d8k2p9v1n0m",
+  "object": "user",
+  "name": "Acme Payments",
+  "email": "api@acmepayments.com",
+  "phone": "+14155550100",
+  "business_type": "platform",
+  "status": "active",
+  "webhook_config": {
+    "endpoints": [
+      {
+        "id": "we_01",
+        "url": "https://api.acme.com/webhooks/bpn",
+        "status": "enabled"
+      }
+    ]
+  },
+  "settings": {
+    "default_currency": "USD",
+    "stablecoin_asset": "USDC"
+  },
+  "created": 1767020000,
+  "metadata": {}
+}
+```
+
+## Endpoints
+
+- `GET /user` — retrieve the authenticated User
+- `PATCH /user` — update settings, webhook config, metadata
+

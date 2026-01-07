@@ -1,0 +1,54 @@
+---
+title: Card
+description: Tokenized debit cards attached to customers.
+---
+
+Debit card attached to a Customer as a funding/payout method (where supported).
+
+<Callout type="info">
+
+
+The API does not accept raw PAN/CVV. Use tokenized inputs (`tok_...`).
+
+</Callout>
+
+
+## Atributes
+
+**Example**
+
+```json
+{
+  "id": "card_5m1n0b9v8c7x",
+  "object": "card",
+  "customer_id": "cus_2x6gq2f3m6u9",
+  "brand": "visa",
+  "last4": "4242",
+  "exp_month": 12,
+  "exp_year": 2029,
+  "billing_address": {
+    "line1": "123 Market St",
+    "line2": null,
+    "city": "San Francisco",
+    "region": "CA",
+    "postal_code": "94105",
+    "country": "US"
+  },
+  "checks": {
+    "cvc_check": "pass",
+    "address_line1_check": "pass",
+    "postal_code_check": "pass"
+  },
+  "status": "attached",
+  "created": 1767024200
+}
+```
+
+## Endpoints
+
+Card endpoints are accessed through the Customer resource:
+
+- `POST /customers/{customer_id}/cards` — attach a card (tokenized)
+- `GET /customers/{customer_id}/cards` — list cards
+- `DELETE /customers/{customer_id}/cards/{card_id}` — detach card
+

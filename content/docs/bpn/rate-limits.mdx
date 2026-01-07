@@ -1,0 +1,62 @@
+---
+title: Rate limits & retries
+description: Read rate limit headers, back off correctly, and use idempotency for safe retries.
+---
+
+BPN applies rate limits to protect platform stability.
+
+## Rate limit headers
+
+Responses may include:
+
+| Header | Meaning |
+| --- | --- |
+| `X-RateLimit-Limit` | Max requests per window |
+| `X-RateLimit-Remaining` | Requests remaining in the current window |
+| `X-RateLimit-Reset` | Unix seconds when the window resets |
+| `Retry-After` | Seconds to wait (present on some 429s) |
+
+Example:
+
+```http
+X-RateLimit-Limit: 120
+X-RateLimit-Remaining: 0
+X-RateLimit-Reset: 1767024100
+```
+
+## Retry strategy
+
+**Safe to retry automatically**
+
+- `429 rate_limit_error`
+- `5xx api_error`
+- network timeouts
+
+**Do not retry automatically**
+
+- `4xx invalid_request_error` (fix input)
+- `authentication_error` (fix key)
+- `permission_error` (fix access)
+
+Recommended algorithm:
+
+- Exponential backoff (e.g., 250ms → 500ms → 1s → 2s → 4s)
+- Add jitter (+/- 20%) to avoid synchronized retries
+- Cap the maximum backoff (e.g., 30s)
+- Limit total attempts (e.g., 5)
+
+<Callout type="warn">
+
+
+For `POST` requests that create resources or move money, always include an `Idempotency-Key` so retries don't create duplicates.
+
+</Callout>
+
+
+## Handling bursts
+
+For batch workflows:
+
+- Use concurrency limits (e.g., 5–10 in-flight requests)
+- Prefer list endpoints + pagination over many single fetches
+- Cache stable data (supported rails, asset metadata, etc.)

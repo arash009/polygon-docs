@@ -3,6 +3,7 @@ import { Inter } from 'next/font/google';
 import Script from 'next/script';
 import { Provider } from '@/app/provider';
 import { Metadata } from 'next';
+import { SiteFooter } from '@/components/site-footer';
 
 const inter = Inter({ subsets: ['latin'] });
 
@@ -20,7 +21,12 @@ export default function Layout({ children }: LayoutProps<'/'>) {
             });
           `}
         </Script>
-        <Provider>{children}</Provider>
+        <Provider>
+          <div className="min-h-dvh flex flex-col">
+            <div className="flex-1">{children}</div>
+            <SiteFooter />
+          </div>
+        </Provider>
       </body>
     </html>
   );
@@ -28,8 +34,8 @@ export default function Layout({ children }: LayoutProps<'/'>) {
 
 // src/app/layout.tsx
 export const metadata: Metadata = {
-  title: 'Polygon Payments Docs',
-  description: 'Polygon payments documentation',
+  title: 'Polygon Docs',
+  description: 'Polygon documentation',
   icons: {
     icon: [
       { url: '/icon.svg', sizes: 'any' }

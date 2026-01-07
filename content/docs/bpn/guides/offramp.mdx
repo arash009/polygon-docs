@@ -1,0 +1,208 @@
+---
+title: Off-ramp flow
+description: Convert stablecoin to fiat and pay out to bank accounts globally.
+---
+
+The off-ramp flow converts **stablecoin → fiat** and pays out to a bank account in the recipient's country. This completes the cross-border transfer, delivering local currency to the recipient using local payment rails (ACH, Wire, FedNow, SWIFT, PIX, SPEI, SEPA, etc.).
+
+## Flow overview
+
+1. Create/verify Customer (KYC/KYB)
+2. Create an off-ramp Quote (fees + FX)
+3. Create an `offramp` Transaction with payout instructions
+4. Fund the transaction (debit custody balance or send stablecoin on-chain)
+5. Track settlement via webhooks
+
+<Steps>
+### Create an off-ramp Quote
+
+This example quotes converting `USDC` → `USD` and paying out via ACH.
+
+<CodeGroup>
+  <CodeGroupItem title="cURL">
+
+```bash
+curl -X POST "https://api.sandbox.polygon.technology/v1/quotes"     -H "Authorization: Bearer test_sk_example_123"     -H "Content-Type: application/json"     -H "Idempotency-Key: 2e9c29c3-8d0e-4cb2-9d2a-2b1a1c7d9d0a"     -d '{
+    "type": "offramp",
+    "asset": "USDC",
+    "asset_amount": "100.00",
+    "currency": "USD",
+    "method": "ach",
+    "destination": { "type": "bank_account", "country": "US" }
+  }'
+```
+
+  </CodeGroupItem>
+  <CodeGroupItem title="Node.js (fetch)">
+
+```js
+const quote = await fetch("https://api.sandbox.polygon.technology/v1/quotes", {
+  method: "POST",
+  headers: {
+    Authorization: "Bearer test_sk_example_123",
+    "Content-Type": "application/json",
+    "Idempotency-Key": "2e9c29c3-8d0e-4cb2-9d2a-2b1a1c7d9d0a",
+  },
+  body: JSON.stringify({
+    type: "offramp",
+    asset: "USDC",
+    asset_amount: "100.00",
+    currency: "USD",
+    method: "ach",
+    destination: { type: "bank_account", country: "US" },
+  }),
+}).then((r) => r.json());
+
+console.log(quote.id, quote.fees?.total);
+```
+
+  </CodeGroupItem>
+  <CodeGroupItem title="Python (requests)">
+
+```python
+import requests
+
+url = "https://api.sandbox.polygon.technology/v1/quotes"
+headers = {
+    "Authorization": "Bearer test_sk_example_123",
+    "Content-Type": "application/json",
+    "Idempotency-Key": "2e9c29c3-8d0e-4cb2-9d2a-2b1a1c7d9d0a",
+}
+payload = {
+    "type": "offramp",
+    "asset": "USDC",
+    "asset_amount": "100.00",
+    "currency": "USD",
+    "method": "ach",
+    "destination": {"type": "bank_account", "country": "US"},
+}
+
+r = requests.post(url, headers=headers, json=payload, timeout=30)
+r.raise_for_status()
+quote = r.json()
+print(quote["id"], quote["fees"]["total"])
+```
+
+  </CodeGroupItem>
+</CodeGroup>
+
+### Create the off-ramp Transaction
+
+You provide payout bank details (or a previously created payout Account if your integration models that).
+
+<CodeGroup>
+  <CodeGroupItem title="cURL">
+
+```bash
+curl -X POST "https://api.sandbox.polygon.technology/v1/transactions"     -H "Authorization: Bearer test_sk_example_123"     -H "Content-Type: application/json"     -H "Idempotency-Key: 9b1f2e0c-19d4-4a8a-8a4f-2e9b0a1c7f1e"     -d '{
+    "type": "offramp",
+    "quote_id": "quo_off_123",
+    "sender": { "account_id": "acct_custody_1" },
+    "recipient": {
+      "bank_account": {
+        "country": "US",
+        "currency": "USD",
+        "routing_number": "021000021",
+        "account_number": "000123456789",
+        "account_holder_name": "Ava Chen"
+      }
+    },
+    "method": "ach",
+    "metadata": { "payout_id": "po_9001" }
+  }'
+```
+
+  </CodeGroupItem>
+  <CodeGroupItem title="Node.js (fetch)">
+
+```js
+const txn = await fetch("https://api.sandbox.polygon.technology/v1/transactions", {
+  method: "POST",
+  headers: {
+    Authorization: "Bearer test_sk_example_123",
+    "Content-Type": "application/json",
+    "Idempotency-Key": "9b1f2e0c-19d4-4a8a-8a4f-2e9b0a1c7f1e",
+  },
+  body: JSON.stringify({
+    type: "offramp",
+    quote_id: "quo_off_123",
+    sender: { account_id: "acct_custody_1" },
+    recipient: {
+      bank_account: {
+        country: "US",
+        currency: "USD",
+        routing_number: "021000021",
+        account_number: "000123456789",
+        account_holder_name: "Ava Chen",
+      },
+    },
+    method: "ach",
+    metadata: { payout_id: "po_9001" },
+  }),
+}).then((r) => r.json());
+
+console.log(txn.id, txn.status);
+```
+
+  </CodeGroupItem>
+  <CodeGroupItem title="Python (requests)">
+
+```python
+import requests
+
+url = "https://api.sandbox.polygon.technology/v1/transactions"
+headers = {
+    "Authorization": "Bearer test_sk_example_123",
+    "Content-Type": "application/json",
+    "Idempotency-Key": "9b1f2e0c-19d4-4a8a-8a4f-2e9b0a1c7f1e",
+}
+payload = {
+    "type": "offramp",
+    "quote_id": "quo_off_123",
+    "sender": {"account_id": "acct_custody_1"},
+    "recipient": {
+        "bank_account": {
+            "country": "US",
+            "currency": "USD",
+            "routing_number": "021000021",
+            "account_number": "000123456789",
+            "account_holder_name": "Ava Chen",
+        }
+    },
+    "method": "ach",
+    "metadata": {"payout_id": "po_9001"},
+}
+
+r = requests.post(url, headers=headers, json=payload, timeout=30)
+r.raise_for_status()
+txn = r.json()
+print(txn["id"], txn["status"])
+```
+
+  </CodeGroupItem>
+</CodeGroup>
+
+## Funding models
+
+BPN supports two common funding models for off-ramps:
+
+**A) Custody debit**
+
+- BPN debits a custody/FBO balance you manage.
+- Best for platforms that already hold stablecoin balances.
+
+**B) On-chain pay-in**
+
+- BPN returns a deposit address and expected `asset_amount`.
+- Once the on-chain transfer confirms, payout begins.
+
+## Failure scenarios to design for
+
+- **KYC required** (`kyc_required`) → prompt for verification
+- **Compliance hold** → longer `processing` time, possible `failed`
+- **Invalid bank details** (`bank_details_invalid`) → ask for corrected routing/account
+- **Insufficient funds** (`insufficient_funds`) → top up custody or reduce amount
+- **Deposit not received** → transaction remains `pending` until expiry
+
+Next: unify rails with **[Bank transfers](/bpn/guides/bank-transfers/)**.
+</Steps>

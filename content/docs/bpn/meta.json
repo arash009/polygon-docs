@@ -1,0 +1,19 @@
+{
+  "title": "BPN",
+  "description": "Borderless Payments Network (BPN) documentation",
+  "root": true,
+  "pages": [
+    "index",
+    "quickstart",
+    "authentication",
+    "environments",
+    "errors",
+    "rate-limits",
+    "webhooks",
+    "availability",
+    "api-reference",
+    "guides",
+    "compliance-security",
+    "assumptions"
+  ]
+}
