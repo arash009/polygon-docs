@@ -1,0 +1,67 @@
+---
+title: Wallet
+description: Crypto wallets on Polygon blockchain for stablecoin transfers.
+---
+
+Wallets represent crypto wallets on the Polygon blockchain network, used for holding and transferring stablecoins (USDC, USDT) as part of cross-border money movement flows.
+
+Wallets are automatically provisioned when needed, or can be explicitly created and managed. They serve as the intermediary layer in the "stablecoin sandwich" approach, enabling fast, low-cost cross-border transfers.
+
+## Atributes
+
+**Key fields**
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `id` | string | `wallet_...` |
+| `network` | string | `polygon` |
+| `address` | string | Blockchain address (0x format) |
+| `chain_id` | integer | `137` for Polygon mainnet |
+| `supported_assets` | array | `["USDC", "USDT"]` |
+| `owner` | object | Customer or User who owns the wallet |
+| `status` | string | `active`, `suspended` |
+| `created` | integer | Unix seconds |
+
+**Example**
+
+```json
+{
+  "id": "wallet_9k2m4n8p1q5",
+  "object": "wallet",
+  "network": "polygon",
+  "address": "0x742d35Cc6634C0532925a3b844Bc9e7595f0bEb",
+  "chain_id": 137,
+  "supported_assets": ["USDC", "USDT"],
+  "owner": {
+    "type": "customer",
+    "customer_id": "cus_2x6gq2f3m6u9"
+  },
+  "status": "active",
+  "created": 1767024200,
+  "metadata": {}
+}
+```
+
+## How wallets work in cross-border flows
+
+Wallets are the core of BPN's cross-border money movement:
+
+1. **On-ramp**: Fiat funds are converted to stablecoins and deposited into a wallet
+2. **Transfer**: Stablecoins move between wallets on Polygon (fast, low-cost, 24/7)
+3. **Off-ramp**: Stablecoins are converted back to fiat and sent to the recipient
+
+This "stablecoin sandwich" approach allows senders and recipients to operate in fiat while benefiting from blockchain speed and transparency for the cross-border portion.
+
+## Supported assets
+
+- **USDC** (USD Coin) on Polygon
+- **USDT** (Tether) on Polygon
+
+## Endpoints
+
+- `POST /wallets` — create a wallet (**idempotent**)
+- `GET /wallets` — list wallets (paginated)
+- `GET /wallets/{wallet_id}` — retrieve a wallet
+- `GET /wallets/{wallet_id}/balance` — get wallet balance for supported assets
+- `POST /wallets/{wallet_id}/transfers` — transfer stablecoins between wallets
+

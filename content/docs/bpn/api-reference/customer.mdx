@@ -1,0 +1,57 @@
+---
+title: Customer
+description: End-user senders/recipients (individuals or businesses).
+---
+
+Represents an end-user sender/recipient added by the User. Customers can be **individuals** or **businesses**.
+
+**KYC status lifecycle**: `unverified` → `pending` → `verified` → `rejected`
+
+## Atributes
+
+**Example**
+
+```json
+{
+  "id": "cus_2x6gq2f3m6u9",
+  "object": "customer",
+  "type": "individual",
+  "name": "Ava Chen",
+  "email": "ava.chen@example.com",
+  "phone": "+14155550100",
+  "address": {
+    "line1": "123 Market St",
+    "line2": null,
+    "city": "San Francisco",
+    "region": "CA",
+    "postal_code": "94105",
+    "country": "US"
+  },
+  "country": "US",
+  "kyc_profile": {
+    "individual": {
+      "date_of_birth": "1994-02-10",
+      "government_id": { "type": "us_ssn_last4", "provided": true }
+    },
+    "documents_required": []
+  },
+  "kyc_status": "verified",
+  "risk_flags": [],
+  "created": 1767024000,
+  "metadata": { "platform_customer_id": "user_42" }
+}
+```
+
+## Endpoints
+
+- `POST /customers` — create a Customer (**idempotent**)
+- `GET /customers` — list Customers (paginated)
+- `GET /customers/{customer_id}` — retrieve a Customer
+- `PATCH /customers/{customer_id}` — update a Customer
+- `POST /customers/{customer_id}/kyc/submit` — submit KYC/KYB info for review
+- `POST /customers/{customer_id}/accounts` — create an Account owned by the Customer
+- `GET /customers/{customer_id}/accounts` — list Customer Accounts
+- `POST /customers/{customer_id}/cards` — attach a card (tokenized)
+- `GET /customers/{customer_id}/cards` — list cards
+- `DELETE /customers/{customer_id}/cards/{card_id}` — detach card
+

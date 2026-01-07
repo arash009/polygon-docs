@@ -1,0 +1,55 @@
+---
+title: Authentication
+description: Use Bearer API keys, keep secrets out of the browser, and rotate safely.
+---
+
+BPN authenticates requests using **API keys** passed as a Bearer token.
+
+```
+Authorization: Bearer <api_key>
+```
+
+<Callout type="warn">
+
+
+Treat API keys like passwords. Keep them **server-side** and never expose secret keys in client apps.
+
+</Callout>
+
+
+## Key types
+
+BPN issues separate keys for sandbox and live:
+
+| Environment | Example prefix | Allowed usage |
+| --- | --- | --- |
+| Sandbox | `test_sk_...` | Development, QA, automated tests |
+| Live | `live_sk_...` | Production traffic only |
+
+If a sandbox key is used against the live base URL (or vice versa), the API returns an authentication error.
+
+## Where to store keys
+
+Recommended approaches:
+
+- Managed secret store (1Password, Doppler, AWS Secrets Manager, GCP Secret Manager)
+- Encrypted environment variables in CI/CD
+- Server-side runtime configuration (not bundled into frontend builds)
+
+Avoid:
+
+- Committing keys to Git
+- Putting keys in mobile apps
+- Putting keys in browser JavaScript
+
+## Request IDs
+
+Every response includes a request ID. Log it for debugging and support.
+
+```http
+Request-Id: req_6m2qz1a0p9c8
+```
+
+## Authentication errors
+
+Authentication errors use the standard error envelope described in **[Errors](/bpn/errors/)** and typically return `401` or `403`.

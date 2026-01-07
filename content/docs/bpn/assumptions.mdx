@@ -1,0 +1,28 @@
+---
+title: Assumptions
+description: Product and API assumptions made to keep this fictional reference coherent.
+---
+
+This documentation is for a fictional API. To keep the domain model coherent, we make the following assumptions:
+
+## Product assumptions
+
+- BPN uses the "stablecoin sandwich" approach: users operate in fiat, but funds move through stablecoins (USDC, USDT) on Polygon for cross-border transfers.
+- Stablecoin settlement is supported on Polygon blockchain for regulated assets (`USDC`, `USDT`).
+- All money movement is tracked using immutable **Transaction** objects with full auditability.
+- KYC/KYB outcomes are asynchronous and communicated via webhooks.
+- Card attachment uses a tokenization flow. The API never accepts raw PAN/CVV.
+- Virtual accounts provide fiat interfaces that feed to/from wallets for seamless cross-border flows.
+
+## API assumptions
+
+- All timestamps are **unix seconds** (UTC).
+- Fiat amounts are integers in **minor units** (e.g., cents for USD).
+- The API uses cursor pagination with `limit`, `starting_after`, and `ending_before`.
+- Create/transfer endpoints support `Idempotency-Key`.
+- A date-based API version header (`BPN-Version`) is supported.
+
+## Sandbox assumptions
+
+- Sandbox can auto-approve KYC and simulate bank settlement.
+- Sandbox webhooks use the same signature scheme as production.

@@ -1,0 +1,199 @@
+---
+title: On-ramp flow
+description: Convert fiat to stablecoin using bank or card pay-ins, with webhook-driven state.
+---
+
+The on-ramp flow converts **fiat → stablecoin** and delivers the stablecoin to a wallet on Polygon. This is the first step in cross-border money movement, enabling funds to move quickly and inexpensively across borders using stablecoins.
+
+Stablecoins are delivered to:
+
+- a **BPN-managed wallet** (automatic provisioning) or
+- a **specific wallet address** (where supported)
+
+## Flow overview
+
+1. Create (or reuse) a Customer
+2. Ensure Customer is KYC/KYB verified
+3. Create a wallet (if using virtual account)
+4. Create a funding Account (virtual with `destination_wallet`, or custody)
+5. (Optional) Create a Quote to lock pricing
+6. Create an `onramp` Transaction
+7. Track status via webhooks
+
+## Status transitions
+
+Typical transitions:
+
+- `pending` → waiting for pay-in
+- `processing` → funds received; conversion in progress
+- `completed` → stablecoin delivered
+- `failed` → pay-in failed, compliance block, or conversion failure
+- `canceled` → canceled before settlement (when allowed)
+
+Relevant webhooks:
+
+- `transaction.created`
+- `transaction.updated`
+- `transaction.completed`
+- `transaction.failed`
+
+<Steps>
+### Create a Quote (optional but recommended)
+
+A quote locks the exchange rate and fee estimate for a short time window.
+
+<CodeGroup>
+  <CodeGroupItem title="cURL">
+
+```bash
+curl -X POST "https://api.sandbox.polygon.technology/v1/quotes"     -H "Authorization: Bearer test_sk_example_123"     -H "Content-Type: application/json"     -H "Idempotency-Key: 7f3e4b0a-6f2a-4aa3-9f8f-5e82a11b9b0f"     -d '{
+    "type": "onramp",
+    "amount": 25000,
+    "currency": "USD",
+    "asset": "USDC",
+    "method": "ach",
+    "destination": { "type": "custody_account" }
+  }'
+```
+
+  </CodeGroupItem>
+  <CodeGroupItem title="Node.js (fetch)">
+
+```js
+const quoteRes = await fetch("https://api.sandbox.polygon.technology/v1/quotes", {
+  method: "POST",
+  headers: {
+    Authorization: "Bearer test_sk_example_123",
+    "Content-Type": "application/json",
+    "Idempotency-Key": "7f3e4b0a-6f2a-4aa3-9f8f-5e82a11b9b0f",
+  },
+  body: JSON.stringify({
+    type: "onramp",
+    amount: 25000,
+    currency: "USD",
+    asset: "USDC",
+    method: "ach",
+    destination: { type: "custody_account" },
+  }),
+});
+
+const quote = await quoteRes.json();
+console.log(quote.id, quote.expires_at);
+```
+
+  </CodeGroupItem>
+  <CodeGroupItem title="Python (requests)">
+
+```python
+import requests
+
+url = "https://api.sandbox.polygon.technology/v1/quotes"
+headers = {
+    "Authorization": "Bearer test_sk_example_123",
+    "Content-Type": "application/json",
+    "Idempotency-Key": "7f3e4b0a-6f2a-4aa3-9f8f-5e82a11b9b0f",
+}
+payload = {
+    "type": "onramp",
+    "amount": 25000,
+    "currency": "USD",
+    "asset": "USDC",
+    "method": "ach",
+    "destination": {"type": "custody_account"},
+}
+
+r = requests.post(url, headers=headers, json=payload, timeout=30)
+r.raise_for_status()
+quote = r.json()
+print(quote["id"], quote["expires_at"])
+```
+
+  </CodeGroupItem>
+</CodeGroup>
+
+### Create the on-ramp Transaction
+
+Create an `onramp` transaction using either:
+
+- `quote_id` (preferred), or
+- explicit amounts + asset
+
+<CodeGroup>
+  <CodeGroupItem title="cURL">
+
+```bash
+curl -X POST "https://api.sandbox.polygon.technology/v1/transactions"     -H "Authorization: Bearer test_sk_example_123"     -H "Content-Type: application/json"     -H "Idempotency-Key: 5d2e3f15-4a2f-4e64-8c3a-1d2b0c1f9a88"     -d '{
+    "type": "onramp",
+    "quote_id": "quo_4m8h0p2b1n9q",
+    "sender": { "customer_id": "cus_2x6gq2f3m6u9" },
+    "recipient": { "account_id": "acct_7jv8m0a1n2p3" },
+    "metadata": { "order_id": "ord_10001" }
+  }'
+```
+
+  </CodeGroupItem>
+  <CodeGroupItem title="Node.js (fetch)">
+
+```js
+const txnRes = await fetch("https://api.sandbox.polygon.technology/v1/transactions", {
+  method: "POST",
+  headers: {
+    Authorization: "Bearer test_sk_example_123",
+    "Content-Type": "application/json",
+    "Idempotency-Key": "5d2e3f15-4a2f-4e64-8c3a-1d2b0c1f9a88",
+  },
+  body: JSON.stringify({
+    type: "onramp",
+    quote_id: "quo_4m8h0p2b1n9q",
+    sender: { customer_id: "cus_2x6gq2f3m6u9" },
+    recipient: { account_id: "acct_7jv8m0a1n2p3" },
+    metadata: { order_id: "ord_10001" },
+  }),
+});
+
+const txn = await txnRes.json();
+console.log(txn.id, txn.status);
+```
+
+  </CodeGroupItem>
+  <CodeGroupItem title="Python (requests)">
+
+```python
+import requests
+
+url = "https://api.sandbox.polygon.technology/v1/transactions"
+headers = {
+    "Authorization": "Bearer test_sk_example_123",
+    "Content-Type": "application/json",
+    "Idempotency-Key": "5d2e3f15-4a2f-4e64-8c3a-1d2b0c1f9a88",
+}
+payload = {
+    "type": "onramp",
+    "quote_id": "quo_4m8h0p2b1n9q",
+    "sender": {"customer_id": "cus_2x6gq2f3m6u9"},
+    "recipient": {"account_id": "acct_7jv8m0a1n2p3"},
+    "metadata": {"order_id": "ord_10001"},
+}
+
+r = requests.post(url, headers=headers, json=payload, timeout=30)
+r.raise_for_status()
+txn = r.json()
+print(txn["id"], txn["status"])
+```
+
+  </CodeGroupItem>
+</CodeGroup>
+
+The response includes **pay-in instructions** when applicable (for example, “push funds via ACH to this routing/account”).
+
+### Handle completion via webhooks
+
+When the transaction completes, you will receive `transaction.completed` containing the latest Transaction snapshot.
+
+Recommended handling:
+
+1. Receive webhook
+2. Verify signature (**[Webhooks](/bpn/webhooks/)**)
+3. Fetch the canonical Transaction via `GET /v1/transactions/{id}`
+4. Update your internal order state
+</Steps>

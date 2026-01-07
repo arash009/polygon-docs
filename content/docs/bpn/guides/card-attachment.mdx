@@ -1,0 +1,135 @@
+---
+title: Card attachment flow
+description: Attach debit cards using tokenization (no raw PAN) and use them for pay-ins.
+---
+
+BPN supports attaching **debit cards** to Customers where enabled. Cards are attached using a **token** created by a PCI-compliant tokenization flow.
+
+<Callout type="warn">
+
+
+Never send raw PAN/CVV to the BPN API from your servers or clients. Use tokenization.
+
+</Callout>
+
+
+## Flow overview
+
+1. Collect card details using BPN hosted fields (or an approved vault)
+2. Receive a one-time `token` like `tok_card_...`
+3. Attach the card to the Customer
+4. Use the card in an on-ramp or card pay-in transaction
+5. Detach the card when the user removes it
+
+<Steps>
+
+### Attach a card
+
+<CodeGroup>
+  <CodeGroupItem title="cURL">
+
+```bash
+curl -X POST "https://api.sandbox.polygon.technology/v1/customers/cus_2x6gq2f3m6u9/cards"     -H "Authorization: Bearer test_sk_example_123"     -H "Content-Type: application/json"     -H "Idempotency-Key: 8a3b2a1c-6d4f-4c2a-9a1f-6e2b9c1a0f3b"     -d '{
+    "token": "tok_card_visa_4242",
+    "billing_address": {
+      "line1": "123 Market St",
+      "city": "San Francisco",
+      "region": "CA",
+      "postal_code": "94105",
+      "country": "US"
+    }
+  }'
+```
+
+  </CodeGroupItem>
+  <CodeGroupItem title="Node.js (fetch)">
+
+```js
+const card = await fetch(
+  "https://api.sandbox.polygon.technology/v1/customers/cus_2x6gq2f3m6u9/cards",
+  {
+    method: "POST",
+    headers: {
+      Authorization: "Bearer test_sk_example_123",
+      "Content-Type": "application/json",
+      "Idempotency-Key": "8a3b2a1c-6d4f-4c2a-9a1f-6e2b9c1a0f3b",
+    },
+    body: JSON.stringify({
+      token: "tok_card_visa_4242",
+      billing_address: {
+        line1: "123 Market St",
+        city: "San Francisco",
+        region: "CA",
+        postal_code: "94105",
+        country: "US",
+      },
+    }),
+  }
+).then((r) => r.json());
+
+console.log(card.id, card.status);
+```
+
+  </CodeGroupItem>
+  <CodeGroupItem title="Python (requests)">
+
+```python
+import requests
+
+url = "https://api.sandbox.polygon.technology/v1/customers/cus_2x6gq2f3m6u9/cards"
+headers = {
+    "Authorization": "Bearer test_sk_example_123",
+    "Content-Type": "application/json",
+    "Idempotency-Key": "8a3b2a1c-6d4f-4c2a-9a1f-6e2b9c1a0f3b",
+}
+payload = {
+    "token": "tok_card_visa_4242",
+    "billing_address": {
+        "line1": "123 Market St",
+        "city": "San Francisco",
+        "region": "CA",
+        "postal_code": "94105",
+        "country": "US",
+    },
+}
+
+r = requests.post(url, headers=headers, json=payload, timeout=30)
+r.raise_for_status()
+card = r.json()
+print(card["id"], card["status"])
+```
+
+  </CodeGroupItem>
+</CodeGroup>
+
+### Use the card for a pay-in
+
+Depending on your product setup, you can:
+
+- create `type = card_payin` to fund a custody balance, or
+- create an `onramp` with `method = card`
+
+Example (card pay-in):
+
+```json
+{
+  "type": "card_payin",
+  "amount": 2500,
+  "currency": "USD",
+  "method": "card",
+  "sender": { "customer_id": "cus_2x6gq2f3m6u9", "card_id": "card_5m1n0b9v8c7x" },
+  "recipient": { "account_id": "acct_custody_1" }
+}
+```
+
+### Detach a card
+
+```bash
+curl -X DELETE "https://api.sandbox.polygon.technology/v1/customers/cus_2x6gq2f3m6u9/cards/card_5m1n0b9v8c7x"     -H "Authorization: Bearer test_sk_example_123"
+```
+
+Webhooks:
+
+- `card.attached`
+- `card.detached`
+</Steps>

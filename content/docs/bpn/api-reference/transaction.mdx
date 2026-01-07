@@ -1,0 +1,67 @@
+---
+title: Transaction
+description: Immutable receipts for all money movement, including cross-border transfers.
+---
+
+The immutable receipt for any money movement: cross-border transfers, on-ramp, off-ramp, bank payouts/payins, card payins, stablecoin transfers on Polygon, fees, reversals.
+
+Transactions track the complete lifecycle of cross-border money movement, from fiat on-ramp through stablecoin transfer to fiat off-ramp, providing full auditability and transparency.
+
+## Atributes
+
+Key fields include:
+
+- `type`: `onramp`, `offramp`, `bank_payout`, `bank_payin`, `card_payin`, `crypto_transfer`, `internal_transfer`, `fee`, `reversal`
+- `status`: `pending`, `processing`, `completed`, `failed`, `canceled`
+- reference fields such as `transaction_hash`, `bank_trace_id`, and `idempotency_key`
+
+**Example**
+
+```json
+{
+  "id": "txn_2c8qk1h9m0p2",
+  "object": "transaction",
+  "type": "offramp",
+  "status": "processing",
+  "sender": { "account_id": "acct_custody_1" },
+  "recipient": {
+    "bank_account": {
+      "country": "US",
+      "currency": "USD",
+      "routing_number": "021000021",
+      "account_number_last4": "6789",
+      "account_holder_name": "Ava Chen"
+    }
+  },
+  "amounts": {
+    "amount": 10000,
+    "currency": "USD",
+    "asset": "USDC",
+    "asset_amount": "100.12"
+  },
+  "method": "ach",
+  "fees": {
+    "total": 35,
+    "currency": "USD",
+    "breakdown": [
+      { "type": "network_fee", "amount": 10, "currency": "USD" },
+      { "type": "fx_fee", "amount": 25, "currency": "USD" }
+    ]
+  },
+  "exchange_rate": "0.9989",
+  "transaction_hash": null,
+  "bank_trace_id": null,
+  "idempotency_key": "1b1c4d86-71b4-4b2c-8e76-e7af4cc6e2fb",
+  "created": 1767024300,
+  "completed_at": null,
+  "metadata": { "order_id": "ord_10001" }
+}
+```
+
+## Endpoints
+
+- `POST /transactions` — create a transaction (**idempotent**)
+- `GET /transactions` — list transactions (paginated)
+- `GET /transactions/{transaction_id}` — retrieve a transaction
+- `POST /transactions/{transaction_id}/cancel` — cancel (only if not settled)
+

@@ -1,6 +1,8 @@
 import defaultMdxComponents from 'fumadocs-ui/mdx';
 import type { MDXComponents } from 'mdx/types';
 import { cn } from '@/lib/cn';
+import { CodeGroup, CodeGroupItem } from '@/components/code-group';
+import { Steps } from '@/components/steps';
 
 
 function MarkdownImage({
@@ -38,6 +40,9 @@ export function getMDXComponents(components?: MDXComponents): MDXComponents {
   return {
     ...defaultMdxComponents,
     img: MarkdownImage,
+    CodeGroup,
+    CodeGroupItem,
+    Steps,
     ...components,
   };
 }

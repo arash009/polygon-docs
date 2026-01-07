@@ -1,0 +1,59 @@
+---
+title: API Reference
+description: Complete API reference for all objects and endpoints.
+---
+
+This section provides detailed documentation for all objects and endpoints in the BPN Money Movement API.
+
+<Callout type="tip">
+
+
+For machine-readable definitions, see the OpenAPI file at **`/bpn/openapi.yaml`**.
+
+</Callout>
+
+
+## Base URLs
+
+- Sandbox: `https://api.sandbox.polygon.technology/v1`
+- Live: `https://api.polygon.technology/v1`
+
+## Objects
+
+- **[User](/bpn/api-reference/user/)** — The authenticated business using the API
+- **[Customer](/bpn/api-reference/customer/)** — End-user senders/recipients (individuals or businesses)
+- **[Account](/bpn/api-reference/account/)** — Virtual, custody, external accounts, and crypto wallets
+- **[Wallet](/bpn/api-reference/wallet/)** — Crypto wallets on Polygon for stablecoin transfers
+- **[Card](/bpn/api-reference/card/)** — Tokenized debit cards attached to customers
+- **[Transaction](/bpn/api-reference/transaction/)** — Immutable receipts for all money movement
+- **[Quote](/bpn/api-reference/quote/)** — FX and fee quotes for on-ramp/off-ramp
+- **[File](/bpn/api-reference/file/)** — File uploads for KYC document submission
+
+## Common patterns
+
+### Pagination parameters
+
+All list endpoints support:
+
+- `limit` (default 25, max 100)
+- `starting_after`
+- `ending_before`
+
+**Example**
+
+```bash
+curl "https://api.sandbox.polygon.technology/v1/customers?limit=25&starting_after=cus_123"     -H "Authorization: Bearer test_sk_example_123"
+```
+
+### Idempotency
+
+For create/transfer operations, send:
+
+```http
+Idempotency-Key: <uuid>
+```
+
+If the request is retried (timeout, 5xx), BPN will return the same result when safe.
+
+See: **[Environments & API conventions](/bpn/environments/)**
+

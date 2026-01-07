@@ -1,0 +1,298 @@
+---
+title: Quickstart
+description: Create a Customer, complete KYC, and initiate your first cross-border transfer.
+---
+
+
+This quickstart walks through a **sandbox-first** integration for cross-border money movement:
+
+1. Authenticate with a test API key
+2. Create a Customer (individual)
+3. Submit KYC details for review (sandbox auto-approves)
+4. Create a virtual funding Account
+5. Create an on-ramp Transaction (fiat → stablecoin)
+
+<Callout type="tip">
+
+
+For a complete cross-border example (US → Mexico), see **[Cross-border transfers →](/bpn/guides/cross-border/)**.
+
+</Callout>
+
+
+<Callout type="warn">
+
+
+All example secrets are fake. Never commit real API keys to source control.
+
+</Callout>
+
+
+## Setup
+
+<Steps>
+
+### Base URL
+
+- Sandbox: `https://api.sandbox.polygon.technology/v1`
+- Live: `https://api.polygon.technology/v1`
+
+Every request is authenticated using:
+
+```
+Authorization: Bearer <api_key>
+```
+
+### Create a Customer
+
+<CodeGroup>
+  <CodeGroupItem title="cURL">
+
+```bash
+curl -X POST "https://api.sandbox.polygon.technology/v1/customers"     -H "Authorization: Bearer test_sk_example_123"     -H "Content-Type: application/json"     -H "Idempotency-Key: 7f7f3c4e-6a70-4a53-9d5b-4f0e30c8fdb1"     -d '{
+    "type": "individual",
+    "name": "Ava Chen",
+    "email": "ava.chen@example.com",
+    "phone": "+14155550100",
+    "country": "US",
+    "address": {
+      "line1": "123 Market St",
+      "city": "San Francisco",
+      "region": "CA",
+      "postal_code": "94105",
+      "country": "US"
+    },
+    "metadata": {
+      "platform_customer_id": "user_42"
+    }
+  }'
+```
+
+  </CodeGroupItem>
+  <CodeGroupItem title="Node.js (fetch)">
+
+```js
+const res = await fetch("https://api.sandbox.polygon.technology/v1/customers", {
+  method: "POST",
+  headers: {
+    Authorization: "Bearer test_sk_example_123",
+    "Content-Type": "application/json",
+    "Idempotency-Key": "7f7f3c4e-6a70-4a53-9d5b-4f0e30c8fdb1",
+  },
+  body: JSON.stringify({
+    type: "individual",
+    name: "Ava Chen",
+    email: "ava.chen@example.com",
+    phone: "+14155550100",
+    country: "US",
+    address: {
+      line1: "123 Market St",
+      city: "San Francisco",
+      region: "CA",
+      postal_code: "94105",
+      country: "US",
+    },
+    metadata: { platform_customer_id: "user_42" },
+  }),
+});
+
+const customer = await res.json();
+console.log(customer.id);
+```
+
+  </CodeGroupItem>
+  <CodeGroupItem title="Python (requests)">
+
+```python
+import requests
+
+url = "https://api.sandbox.polygon.technology/v1/customers"
+headers = {
+    "Authorization": "Bearer test_sk_example_123",
+    "Content-Type": "application/json",
+    "Idempotency-Key": "7f7f3c4e-6a70-4a53-9d5b-4f0e30c8fdb1",
+}
+payload = {
+    "type": "individual",
+    "name": "Ava Chen",
+    "email": "ava.chen@example.com",
+    "phone": "+14155550100",
+    "country": "US",
+    "address": {
+        "line1": "123 Market St",
+        "city": "San Francisco",
+        "region": "CA",
+        "postal_code": "94105",
+        "country": "US",
+    },
+    "metadata": {"platform_customer_id": "user_42"},
+}
+
+r = requests.post(url, headers=headers, json=payload, timeout=30)
+r.raise_for_status()
+customer = r.json()
+print(customer["id"])
+```
+
+  </CodeGroupItem>
+</CodeGroup>
+
+Example response:
+
+```json
+{
+  "id": "cus_2x6gq2f3m6u9",
+  "object": "customer",
+  "type": "individual",
+  "name": "Ava Chen",
+  "email": "ava.chen@example.com",
+  "phone": "+14155550100",
+  "country": "US",
+  "address": {
+    "line1": "123 Market St",
+    "line2": null,
+    "city": "San Francisco",
+    "region": "CA",
+    "postal_code": "94105",
+    "country": "US"
+  },
+  "kyc_status": "unverified",
+  "risk_flags": [],
+  "created": 1767024000,
+  "metadata": {
+    "platform_customer_id": "user_42"
+  }
+}
+```
+
+### Submit KYC
+
+In sandbox, KYC can be auto-approved (depending on your sandbox rules). In production, this becomes an asynchronous process with possible document requests.
+
+<CodeGroup>
+  <CodeGroupItem title="cURL">
+
+```bash
+curl -X POST "https://api.sandbox.polygon.technology/v1/customers/cus_2x6gq2f3m6u9/kyc/submit"     -H "Authorization: Bearer test_sk_example_123"     -H "Content-Type: application/json"     -d '{
+    "individual": {
+      "date_of_birth": "1994-02-10",
+      "government_id": {
+        "type": "us_ssn_last4",
+        "value": "1234"
+      }
+    }
+  }'
+```
+
+  </CodeGroupItem>
+  <CodeGroupItem title="Node.js (fetch)">
+
+```js
+await fetch(
+  "https://api.sandbox.polygon.technology/v1/customers/cus_2x6gq2f3m6u9/kyc/submit",
+  {
+    method: "POST",
+    headers: {
+      Authorization: "Bearer test_sk_example_123",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      individual: {
+        date_of_birth: "1994-02-10",
+        government_id: { type: "us_ssn_last4", value: "1234" },
+      },
+    }),
+  }
+);
+```
+
+  </CodeGroupItem>
+  <CodeGroupItem title="Python (requests)">
+
+```python
+import requests
+
+url = "https://api.sandbox.polygon.technology/v1/customers/cus_2x6gq2f3m6u9/kyc/submit"
+headers = {"Authorization": "Bearer test_sk_example_123", "Content-Type": "application/json"}
+payload = {
+    "individual": {
+        "date_of_birth": "1994-02-10",
+        "government_id": {"type": "us_ssn_last4", "value": "1234"},
+    }
+}
+
+r = requests.post(url, headers=headers, json=payload, timeout=30)
+r.raise_for_status()
+print(r.json()["kyc_status"])
+```
+
+  </CodeGroupItem>
+</CodeGroup>
+
+You’ll receive webhook updates such as:
+
+- `customer.kyc_status.updated`
+- `customer.kyc_status.requires_action` (documents needed)
+- `customer.kyc_status.rejected`
+
+### Create a wallet and virtual funding Account
+
+First, create a wallet where stablecoins will be deposited. Then create a **virtual_account** that references this wallet. Virtual accounts can receive ACH/Wire/FedNow/SWIFT depending on corridor and configuration. Funds pushed into the virtual account are immediately converted to stablecoin and deposited into the destination wallet.
+
+```bash
+# Create wallet
+curl -X POST "https://api.sandbox.polygon.technology/v1/wallets" \
+  -H "Authorization: Bearer test_sk_example_123" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "owner": {
+      "type": "customer",
+      "customer_id": "cus_2x6gq2f3m6u9"
+    }
+  }'
+
+# Create virtual account with destination_wallet
+curl -X POST "https://api.sandbox.polygon.technology/v1/customers/cus_2x6gq2f3m6u9/accounts" \
+  -H "Authorization: Bearer test_sk_example_123" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: 4f2c52f7-e3c7-4fa3-9c2b-0c5b64be6e49" \
+  -d '{
+    "type": "virtual_account",
+    "destination_wallet": "wallet_9k2m4n8p1q5",
+    "supported_rails": ["ach", "wire", "fednow"],
+    "metadata": { "purpose": "us_funding" }
+  }'
+```
+
+Response includes bank details (routing/account) or an IBAN/SWIFT depending on the corridor.
+
+### Create an on-ramp Transaction (fiat → stablecoin)
+
+For an on-ramp, you typically:
+
+- pull funds from the Customer’s bank/card **or**
+- instruct the Customer to push funds to the generated bank account details
+
+This example creates an **on-ramp** that expects the Customer to **push** USD via ACH, then converts to `USDC` into a custody account.
+
+```bash
+curl -X POST "https://api.sandbox.polygon.technology/v1/transactions"     -H "Authorization: Bearer test_sk_example_123"     -H "Content-Type: application/json"     -H "Idempotency-Key: 1b1c4d86-71b4-4b2c-8e76-e7af4cc6e2fb"     -d '{
+    "type": "onramp",
+    "amount": 25000,
+    "currency": "USD",
+    "asset": "USDC",
+    "method": "ach",
+    "sender": { "customer_id": "cus_2x6gq2f3m6u9" },
+    "recipient": { "account_id": "acct_7jv8m0a1n2p3" },
+    "metadata": { "order_id": "ord_10001" }
+  }'
+```
+
+Track progress by polling or (recommended) listening to webhooks:
+
+- `transaction.updated`
+- `transaction.completed`
+- `transaction.failed`
+
+Next: go deeper with the **[On-ramp guide →](/bpn/guides/onramp/)**.
+</Steps>

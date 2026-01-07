@@ -1,0 +1,85 @@
+---
+title: Environments & API conventions
+description: Base URLs, versioning, idempotency, pagination, and timestamps.
+---
+
+This page covers the API conventions used across the BPN Money Movement API.
+
+## Environments
+
+BPN provides two environments:
+
+| Environment | Base URL | Typical use |
+| --- | --- | --- |
+| Sandbox | `https://api.sandbox.polygon.technology/v1` | Development + testing |
+| Live | `https://api.polygon.technology/v1` | Production |
+
+Sandbox behaves like production, but may simulate outcomes (for example, deterministic KYC decisions).
+
+## API versioning
+
+The API path includes a major version (`/v1`). Backwards-incompatible changes are introduced via an opt-in version header:
+
+```http
+BPN-Version: 2025-01-01
+```
+
+If the header is omitted, the API uses your account’s default version.
+
+## Timestamps
+
+All timestamps are **unix seconds** (UTC), for example:
+
+```json
+{ "created": 1767024000 }
+```
+
+## Idempotency
+
+For any endpoint that creates a resource or initiates movement, send an `Idempotency-Key` header:
+
+```http
+Idempotency-Key: 1b1c4d86-71b4-4b2c-8e76-e7af4cc6e2fb
+```
+
+BPN treats repeated requests with the same key as a single logical action, returning the original result when possible.
+
+Practical guidance:
+
+- Generate a new UUID per “button click” or per job execution.
+- Reuse the same key when retrying after timeouts.
+- Do **not** reuse keys across different business actions.
+
+<Callout type="info">
+
+
+Idempotency is best-effort for a limited window and is designed to protect against *accidental* duplicates, not malicious replay.
+
+</Callout>
+
+
+## Pagination
+
+List endpoints are cursor-based.
+
+**Request parameters**
+
+- `limit` (1–100)
+- `starting_after` (cursor)
+- `ending_before` (cursor)
+
+**Response shape**
+
+```json
+{
+  "object": "list",
+  "data": [{ "...": "..." }],
+  "has_more": false
+}
+```
+
+**Example**
+
+```bash
+curl "https://api.sandbox.polygon.technology/v1/transactions?limit=25&starting_after=txn_abc"     -H "Authorization: Bearer test_sk_example_123"
+```

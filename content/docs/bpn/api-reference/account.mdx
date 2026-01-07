@@ -1,0 +1,122 @@
+---
+title: Account
+description: Virtual, custody, and external accounts with bank details, plus crypto wallets on Polygon blockchain.
+---
+
+Accounts represent bank account identifiers that directly feed to/from wallets, enabling the fiat interfaces for cross-border money movement. Account types:
+
+- `virtual_account` — virtual bank accounts with routing/account numbers that receive fiat funds. Funds pushed into a virtual account are immediately converted to stablecoin and landed in the associated `destination_wallet`
+- `custody_account` — custody accounts for holding customer funds
+- `external_account` — bank accounts that the user already owns (brought themselves, not issued by BPN)
+- `wallet` — crypto wallet on the Polygon blockchain network (see **[Wallet](/bpn/api-reference/wallet/)** for dedicated wallet management)
+
+Virtual accounts and custody accounts provide the fiat on-ramp and off-ramp interfaces, while external accounts represent existing bank accounts owned by users. Wallets handle the stablecoin transfer layer for cross-border movement.
+
+Accounts may expose different details depending on type:
+
+- **Bank accounts**: `routing_number` / `account_number` (US) or `iban` / `swift_bic` (international)
+- **Wallets**: blockchain address and network information for Polygon
+
+## Atributes
+
+### Virtual account example
+
+```json
+{
+  "id": "acct_7jv8m0a1n2p3",
+  "object": "account",
+  "type": "virtual_account",
+  "owner": { "type": "customer", "customer_id": "cus_2x6gq2f3m6u9" },
+  "bank_details": {
+    "country": "US",
+    "currency": "USD",
+    "routing_number": "021000021",
+    "account_number": "1234567890",
+    "account_number_last4": "7890",
+    "bank_name": "Example Bank"
+  },
+  "destination_wallet": "wallet_9k2m4n8p1q5",
+  "supported_rails": ["ach", "wire", "fednow"],
+  "status": "active",
+  "created": 1767024100,
+  "metadata": {}
+}
+```
+
+**Key fields for virtual accounts**
+
+- `destination_wallet` (string, required): The wallet ID (`wallet_...`) where funds pushed into this virtual account are immediately converted to stablecoin and deposited. The wallet must be created before creating the virtual account.
+
+### Custody account example
+
+```json
+{
+  "id": "acct_custody_8k3m5n9p2q6",
+  "object": "account",
+  "type": "custody_account",
+  "owner": { "type": "customer", "customer_id": "cus_2x6gq2f3m6u9" },
+  "bank_details": {
+    "country": "US",
+    "currency": "USD",
+    "routing_number": "021000021",
+    "account_number": "9876543210",
+    "account_number_last4": "3210",
+    "bank_name": "Custody Bank"
+  },
+  "supported_rails": ["ach", "wire"],
+  "status": "active",
+  "created": 1767024150,
+  "metadata": {}
+}
+```
+
+### External account example
+
+```json
+{
+  "id": "acct_external_7j2l4m8o1p5",
+  "object": "account",
+  "type": "external_account",
+  "owner": { "type": "customer", "customer_id": "cus_2x6gq2f3m6u9" },
+  "bank_details": {
+    "country": "MX",
+    "currency": "MXN",
+    "clabe": "012345678901234567",
+    "bank_name": "Banco Nacional de México",
+    "account_holder_name": "Maria Garcia"
+  },
+  "supported_rails": ["spei"],
+  "status": "active",
+  "created": 1767024250,
+  "metadata": {}
+}
+```
+
+### Wallet account example
+
+```json
+{
+  "id": "acct_wallet_9k2m4n8p1q5",
+  "object": "account",
+  "type": "wallet",
+  "owner": { "type": "customer", "customer_id": "cus_2x6gq2f3m6u9" },
+  "wallet_details": {
+    "network": "polygon",
+    "address": "0x742d35Cc6634C0532925a3b844Bc9e7595f0bEb",
+    "chain_id": 137,
+    "supported_assets": ["USDC", "USDT"]
+  },
+  "supported_rails": ["crypto_transfer"],
+  "status": "active",
+  "created": 1767024200,
+  "metadata": {}
+}
+```
+
+## Endpoints
+
+- `POST /accounts` — create an Account owned by the User (**idempotent**)
+- `GET /accounts` — list Accounts (paginated)
+- `GET /accounts/{account_id}` — retrieve an Account
+- `POST /accounts/{account_id}/bank_details` — regenerate bank details (where applicable)
+

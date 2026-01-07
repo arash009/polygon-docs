@@ -1,0 +1,82 @@
+---
+title: Errors
+description: Consistent error envelope, codes, and troubleshooting patterns.
+---
+
+BPN uses a consistent JSON error envelope across the API.
+
+## Error envelope
+
+```json
+{
+  "error": {
+    "type": "invalid_request_error",
+    "code": "parameter_invalid",
+    "message": "amount must be a positive integer in minor units",
+    "param": "amount"
+  },
+  "request_id": "req_6m2qz1a0p9c8"
+}
+```
+
+**Fields**
+
+| Field | Meaning |
+| --- | --- |
+| `error.type` | Broad category (good for analytics) |
+| `error.code` | Specific machine-readable code |
+| `error.message` | Human-readable message |
+| `error.param` | Optional; request field that caused the error |
+| `request_id` | Request trace identifier |
+
+## Error types
+
+| Type | Typical HTTP status | Meaning |
+| --- | ---:| --- |
+| `authentication_error` | 401 | Missing/invalid API key |
+| `permission_error` | 403 | Key lacks permissions |
+| `invalid_request_error` | 400/404/422 | Invalid parameters or missing resources |
+| `rate_limit_error` | 429 | Too many requests |
+| `api_error` | 500 | Unexpected server error |
+
+## Common error codes
+
+| Code | When you’ll see it |
+| --- | --- |
+| `authentication_failed` | Wrong key, wrong environment |
+| `resource_not_found` | ID does not exist or not accessible |
+| `parameter_invalid` | Validation error on input |
+| `idempotency_key_in_use` | Same idempotency key used with different payload |
+| `kyc_required` | Action requires KYC/KYB verification |
+| `kyc_rejected` | Customer cannot transact due to KYC result |
+| `insufficient_funds` | Not enough balance to complete |
+| `bank_details_invalid` | Routing/account/IBAN invalid |
+| `card_declined` | Card network declined the charge |
+| `asset_not_supported` | Unsupported stablecoin/network for corridor |
+| `rate_limit_exceeded` | Burst or sustained limit exceeded |
+
+## Example: validation error (422)
+
+```http
+HTTP/1.1 422 Unprocessable Entity
+Content-Type: application/json
+Request-Id: req_q1w2e3r4t5y6
+```
+
+```json
+{
+  "error": {
+    "type": "invalid_request_error",
+    "code": "parameter_invalid",
+    "message": "currency must be a 3-letter ISO code",
+    "param": "currency"
+  },
+  "request_id": "req_q1w2e3r4t5y6"
+}
+```
+
+## Tips for debugging
+
+- Log `request_id` for every failed call.
+- Retry **only** for `429` and `5xx` (see **[Rate limits & retries](/bpn/rate-limits/)**).
+- For `kyc_required`, prompt the user to complete verification, then retry.

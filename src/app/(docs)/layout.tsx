@@ -2,7 +2,7 @@
 import { DocsLayout, DocsLayoutProps } from 'fumadocs-ui/layouts/notebook';
 import { baseOptions } from '@/lib/layout.shared';
 import { source } from '@/lib/source';
-import { Banknote, ExternalLink, Hexagon, Layers, Shield, Wrench, Smartphone } from 'lucide-react';
+import { Banknote, ExternalLink, Globe, Hexagon, Layers, Shield, Wrench, Smartphone } from 'lucide-react';
 import { getSidebarTabs } from 'fumadocs-ui/utils/get-sidebar-tabs';
 
 const tabs = [
@@ -17,6 +17,8 @@ const tabs = [
           return { ...option, icon: <Shield /> };
         case 'tools':
           return { ...option, icon: <Wrench /> };
+        case 'bpn':
+          return { ...option, icon: <Globe /> };
         case 'zkevm':
           return { ...option, icon: <Hexagon /> };
         case 'flutter':

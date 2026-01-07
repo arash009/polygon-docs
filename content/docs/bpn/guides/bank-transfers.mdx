@@ -1,0 +1,180 @@
+---
+title: Bank transfer flow
+description: Initiate ACH, Wire, FedNow, and SWIFT payouts with a unified request shape.
+---
+
+BPN abstracts multiple bank rails behind a single transaction interface.
+
+Supported rails:
+
+- `ach`
+- `wire`
+- `fednow`
+- `swift`
+
+## Unified transfer request shape
+
+Bank transfers are created as **Transactions**:
+
+- `type = bank_payout` (push funds out)
+- `type = bank_payin` (pull or receive funds in; corridor dependent)
+
+Common fields:
+
+- `amount` (minor units)
+- `currency` (ISO 4217)
+- `method` (rail)
+- `sender` (Customer or Account)
+- `recipient` (Account or bank account details)
+
+Rail-specific fields are nested under `recipient.bank_account` (or `recipient.account_id`).
+
+## Example: ACH payout (US)
+
+<CodeGroup>
+  <CodeGroupItem title="cURL">
+
+```bash
+curl -X POST "https://api.sandbox.polygon.technology/v1/transactions"     -H "Authorization: Bearer test_sk_example_123"     -H "Content-Type: application/json"     -H "Idempotency-Key: 5d32d422-b6b4-4f78-9f6f-37c3b8e5b8c1"     -d '{
+    "type": "bank_payout",
+    "amount": 5000,
+    "currency": "USD",
+    "method": "ach",
+    "sender": { "account_id": "acct_fbo_1" },
+    "recipient": {
+      "bank_account": {
+        "country": "US",
+        "currency": "USD",
+        "routing_number": "021000021",
+        "account_number": "000123456789",
+        "account_holder_name": "Ava Chen"
+      }
+    },
+    "metadata": { "payout_batch": "pb_001" }
+  }'
+```
+
+  </CodeGroupItem>
+  <CodeGroupItem title="Node.js (fetch)">
+
+```js
+const payout = await fetch("https://api.sandbox.polygon.technology/v1/transactions", {
+  method: "POST",
+  headers: {
+    Authorization: "Bearer test_sk_example_123",
+    "Content-Type": "application/json",
+    "Idempotency-Key": "5d32d422-b6b4-4f78-9f6f-37c3b8e5b8c1",
+  },
+  body: JSON.stringify({
+    type: "bank_payout",
+    amount: 5000,
+    currency: "USD",
+    method: "ach",
+    sender: { account_id: "acct_fbo_1" },
+    recipient: {
+      bank_account: {
+        country: "US",
+        currency: "USD",
+        routing_number: "021000021",
+        account_number: "000123456789",
+        account_holder_name: "Ava Chen",
+      },
+    },
+    metadata: { payout_batch: "pb_001" },
+  }),
+}).then((r) => r.json());
+
+console.log(payout.id, payout.status);
+```
+
+  </CodeGroupItem>
+  <CodeGroupItem title="Python (requests)">
+
+```python
+import requests
+
+url = "https://api.sandbox.polygon.technology/v1/transactions"
+headers = {
+    "Authorization": "Bearer test_sk_example_123",
+    "Content-Type": "application/json",
+    "Idempotency-Key": "5d32d422-b6b4-4f78-9f6f-37c3b8e5b8c1",
+}
+payload = {
+    "type": "bank_payout",
+    "amount": 5000,
+    "currency": "USD",
+    "method": "ach",
+    "sender": {"account_id": "acct_fbo_1"},
+    "recipient": {
+        "bank_account": {
+            "country": "US",
+            "currency": "USD",
+            "routing_number": "021000021",
+            "account_number": "000123456789",
+            "account_holder_name": "Ava Chen",
+        }
+    },
+    "metadata": {"payout_batch": "pb_001"},
+}
+
+r = requests.post(url, headers=headers, json=payload, timeout=30)
+r.raise_for_status()
+payout = r.json()
+print(payout["id"], payout["status"])
+```
+
+  </CodeGroupItem>
+</CodeGroup>
+
+On completion, `bank_trace_id` may be populated depending on the rail.
+
+## Example: SWIFT payout (international)
+
+SWIFT payouts require IBAN/SWIFT fields and often additional compliance metadata (purpose of payment, beneficiary details).
+
+```json
+{
+  "type": "bank_payout",
+  "amount": 150000,
+  "currency": "EUR",
+  "method": "swift",
+  "sender": { "account_id": "acct_fbo_1" },
+  "recipient": {
+    "bank_account": {
+      "country": "DE",
+      "currency": "EUR",
+      "iban": "DE89370400440532013000",
+      "swift_bic": "COBADEFFXXX",
+      "account_holder_name": "Example GmbH",
+      "beneficiary_address": {
+        "line1": "Unter den Linden 1",
+        "city": "Berlin",
+        "postal_code": "10117",
+        "country": "DE"
+      }
+    }
+  },
+  "metadata": {
+    "purpose_of_payment": "invoice_8821"
+  }
+}
+```
+
+## When to use Accounts vs raw bank details
+
+Use **Accounts** when you want:
+
+- reusable bank details
+- a stable reference for compliance/audit
+- fewer mistakes from re-keying routing/IBANs
+
+Use **raw bank details** for:
+
+- one-off payouts
+- recipients you don’t want to persist as Accounts
+
+## Related webhooks
+
+- `transaction.updated`
+- `transaction.completed`
+- `transaction.failed`

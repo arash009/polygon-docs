@@ -2,7 +2,7 @@ import { baseOptions } from '@/lib/layout.shared';
 import { source } from '@/lib/source';
 import { cn } from '@/lib/cn';
 import { getSidebarTabs } from 'fumadocs-ui/utils/get-sidebar-tabs';
-import { Banknote, ExternalLink, Hexagon, Layers, Shield, Wrench, Smartphone } from 'lucide-react';
+import { Banknote, ExternalLink, Globe, Hexagon, Layers, Shield, Wrench, Smartphone } from 'lucide-react';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 
@@ -32,6 +32,8 @@ function getLandingItems(): LandingItem[] {
           return { ...option, icon: <Shield /> };
         case 'tools':
           return { ...option, icon: <Wrench /> };
+        case 'bpn':
+          return { ...option, icon: <Globe /> };
         case 'zkevm':
           return { ...option, icon: <Hexagon /> };
         case 'flutter':

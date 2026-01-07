@@ -1,0 +1,161 @@
+---
+title: Webhooks
+description: Receive asynchronous updates with signed payloads and replay protection.
+---
+
+Most money movement operations are asynchronous. Webhooks let BPN notify you when something changes (KYC decisions, bank settlement, on-chain confirmations, etc.).
+
+## Configure a webhook endpoint
+
+You configure one or more HTTPS endpoints on your **User** settings (dashboard or API). Each endpoint has a **signing secret** used to verify events.
+
+<Callout type="warn">
+
+
+Webhook endpoints must be publicly reachable HTTPS URLs. BPN will not send webhooks to private IP ranges.
+
+</Callout>
+
+
+## Event object
+
+```json
+{
+  "id": "evt_9x8c7v6b5n4m",
+  "object": "event",
+  "type": "transaction.updated",
+  "created": 1767024022,
+  "data": {
+    "object": {
+      "id": "txn_2c8qk1h9m0p2",
+      "object": "transaction",
+      "status": "processing"
+    }
+  }
+}
+```
+
+## Event types
+
+**Customer / KYC**
+
+- `customer.created`
+- `customer.updated`
+- `customer.kyc_status.updated`
+- `customer.kyc_status.requires_action`
+- `customer.kyc_status.rejected`
+
+**Accounts & cards**
+
+- `account.created`
+- `account.updated`
+- `card.attached`
+- `card.detached`
+
+**Transactions**
+
+- `transaction.created`
+- `transaction.updated`
+- `transaction.completed`
+- `transaction.failed`
+- `transaction.canceled`
+
+## Signature verification
+
+BPN signs webhook payloads with an HMAC SHA-256 signature.
+
+Header:
+
+```http
+BPN-Signature: t=1767024022,v1=4b9d...c2
+```
+
+Signature is computed over:
+
+```
+signed_payload = `${t}.${raw_body}`
+v1 = HMAC_SHA256(webhook_secret, signed_payload)
+```
+
+Recommended replay protection:
+
+- Reject events where `t` is older than **5 minutes**
+- Store event IDs (`evt_...`) to prevent duplicate processing
+
+<CodeGroup>
+  <CodeGroupItem title="Node.js">
+
+```js
+import crypto from "crypto";
+
+export function verifyBPNWebhook({ rawBody, signatureHeader, secret }) {
+  // signatureHeader: "t=...,v1=..."
+  const parts = Object.fromEntries(
+    signatureHeader.split(",").map((kv) => kv.split("="))
+  );
+
+  const t = parts.t;
+  const v1 = parts.v1;
+
+  if (!t || !v1) throw new Error("Invalid signature header");
+
+  // 5 minute tolerance
+  const now = Math.floor(Date.now() / 1000);
+  if (Math.abs(now - Number(t)) > 300) throw new Error("Timestamp outside tolerance");
+
+  const signedPayload = `${t}.${rawBody}`;
+  const expected = crypto
+    .createHmac("sha256", secret)
+    .update(signedPayload, "utf8")
+    .digest("hex");
+
+  const a = Buffer.from(expected, "hex");
+  const b = Buffer.from(v1, "hex");
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+    throw new Error("Signature mismatch");
+  }
+}
+```
+
+  </CodeGroupItem>
+  <CodeGroupItem title="Python">
+
+```python
+import hmac
+import hashlib
+import time
+
+def verify_bpn_webhook(raw_body: str, signature_header: str, secret: str):
+    # signature_header: "t=...,v1=..."
+    parts = dict(item.split("=", 1) for item in signature_header.split(","))
+    t = parts.get("t")
+    v1 = parts.get("v1")
+
+    if not t or not v1:
+        raise ValueError("Invalid signature header")
+
+    now = int(time.time())
+    if abs(now - int(t)) > 300:
+        raise ValueError("Timestamp outside tolerance")
+
+    signed_payload = f"{t}.{raw_body}".encode("utf-8")
+    expected = hmac.new(secret.encode("utf-8"), signed_payload, hashlib.sha256).hexdigest()
+
+    if not hmac.compare_digest(expected, v1):
+        raise ValueError("Signature mismatch")
+```
+
+  </CodeGroupItem>
+</CodeGroup>
+
+## Delivery semantics
+
+- Webhooks are delivered **at least once**.
+- Always make webhook handlers **idempotent** (store event ID + result).
+- A `2xx` response means “received.” Any other response triggers retries.
+
+For request-response verification (recommended), fetch the canonical resource after receiving an event:
+
+- Receive `transaction.updated`
+- Call `GET /v1/transactions/{id}`
+- Reconcile state server-side

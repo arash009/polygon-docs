@@ -1,0 +1,151 @@
+---
+title: Customer KYC/KYB flow
+description: Verify individuals and businesses with an explicit lifecycle and webhook updates.
+---
+
+BPN supports KYC (individuals) and KYB (businesses) via the Customer object.
+
+## KYC status lifecycle
+
+`kyc_status` values:
+
+- `unverified` — no verification submitted
+- `pending` — submitted; under review / awaiting documents
+- `verified` — approved for the configured scope
+- `rejected` — not eligible; manual review may be required
+
+Webhooks:
+
+- `customer.kyc_status.updated`
+- `customer.kyc_status.requires_action`
+- `customer.kyc_status.rejected`
+
+## Individual KYC
+
+Typical fields (varies by corridor):
+
+- legal name
+- date of birth
+- address
+- government ID (type + last4 or document)
+- selfie / liveness (when required)
+
+### Submit individual KYC
+
+<CodeGroup>
+  <CodeGroupItem title="cURL">
+
+```bash
+curl -X POST "https://api.sandbox.polygon.technology/v1/customers/cus_2x6gq2f3m6u9/kyc/submit"     -H "Authorization: Bearer test_sk_example_123"     -H "Content-Type: application/json"     -d '{
+    "individual": {
+      "date_of_birth": "1994-02-10",
+      "government_id": { "type": "us_ssn_last4", "value": "1234" }
+    }
+  }'
+```
+
+  </CodeGroupItem>
+  <CodeGroupItem title="Node.js (fetch)">
+
+```js
+await fetch(
+  "https://api.sandbox.polygon.technology/v1/customers/cus_2x6gq2f3m6u9/kyc/submit",
+  {
+    method: "POST",
+    headers: {
+      Authorization: "Bearer test_sk_example_123",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      individual: {
+        date_of_birth: "1994-02-10",
+        government_id: { type: "us_ssn_last4", value: "1234" },
+      },
+    }),
+  }
+);
+```
+
+  </CodeGroupItem>
+  <CodeGroupItem title="Python (requests)">
+
+```python
+import requests
+
+url = "https://api.sandbox.polygon.technology/v1/customers/cus_2x6gq2f3m6u9/kyc/submit"
+headers = {"Authorization": "Bearer test_sk_example_123", "Content-Type": "application/json"}
+payload = {"individual": {"date_of_birth": "1994-02-10", "government_id": {"type": "us_ssn_last4", "value": "1234"}}}
+
+r = requests.post(url, headers=headers, json=payload, timeout=30)
+r.raise_for_status()
+print(r.json()["kyc_status"])
+```
+
+  </CodeGroupItem>
+</CodeGroup>
+
+## Business KYB
+
+Typical fields:
+
+- legal name + doing-business-as (optional)
+- registration number / tax identifier
+- incorporation country/region
+- registered address
+- beneficial owners (name, DOB, ownership %)
+- controlling person (role, ID)
+
+### Create a business Customer
+
+```json
+{
+  "type": "business",
+  "name": "Example GmbH",
+  "country": "DE",
+  "email": "ops@example.com",
+  "address": {
+    "line1": "Unter den Linden 1",
+    "city": "Berlin",
+    "postal_code": "10117",
+    "country": "DE"
+  }
+}
+```
+
+### Submit business KYB
+
+```json
+{
+  "business": {
+    "legal_name": "Example GmbH",
+    "registration_number": "HRB 12345",
+    "tax_id": "DE123456789",
+    "incorporation_country": "DE",
+    "beneficial_owners": [
+      { "name": "Ava Chen", "date_of_birth": "1994-02-10", "ownership_percent": 75 }
+    ],
+    "controlling_person": {
+      "name": "Ava Chen",
+      "title": "Managing Director",
+      "date_of_birth": "1994-02-10"
+    }
+  }
+}
+```
+
+## Documents
+
+If `customer.kyc_status.requires_action` is emitted, BPN may specify required documents.
+
+Document upload flow:
+
+1. Upload file via `POST /v1/files` (multipart/form-data)
+2. Attach the file ID to the customer via a follow-up KYC submission or document endpoint
+3. Listen for `customer.kyc_status.updated`
+
+## Polling vs webhooks
+
+Webhooks are recommended. Polling is acceptable for back-office tooling:
+
+- call `GET /v1/customers/{id}`
+- read `kyc_status` and `kyc_profile.documents_required`

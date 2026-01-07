@@ -1,0 +1,352 @@
+---
+title: Cross-border transfer flow
+description: Complete end-to-end cross-border money movement using the stablecoin sandwich approach.
+---
+
+This guide demonstrates a complete cross-border money movement flow using BPN's "stablecoin sandwich" approach: fiat on-ramp → stablecoin transfer on Polygon → fiat off-ramp.
+
+**Example**: Send $1,000 USD from a US sender to a recipient in Mexico (MXN).
+
+## Flow overview
+
+1. Create sender Customer (US) and complete KYC
+2. Create recipient Customer (Mexico) and complete KYC
+3. Create wallet for sender (where stablecoins will land)
+4. Create virtual account for sender (with destination_wallet reference)
+5. Add external account for recipient (their existing bank account)
+6. Create on-ramp Quote (USD → USDC)
+7. Create on-ramp Transaction (fiat → stablecoin)
+8. Stablecoin automatically transfers on Polygon
+9. Create off-ramp Quote (USDC → MXN)
+10. Create off-ramp Transaction (stablecoin → fiat)
+11. Track settlement via webhooks
+
+<Steps>
+### Create sender and recipient Customers
+
+<CodeGroup>
+  <CodeGroupItem title="cURL">
+
+```bash
+# Create US sender
+curl -X POST "https://api.sandbox.polygon.technology/v1/customers" \
+  -H "Authorization: Bearer test_sk_example_123" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: sender-$(uuidgen)" \
+  -d '{
+    "type": "individual",
+    "name": "John Smith",
+    "email": "john@example.com",
+    "address": {
+      "line1": "123 Main St",
+      "city": "San Francisco",
+      "region": "CA",
+      "postal_code": "94105",
+      "country": "US"
+    },
+    "country": "US"
+  }'
+
+# Create Mexico recipient
+curl -X POST "https://api.sandbox.polygon.technology/v1/customers" \
+  -H "Authorization: Bearer test_sk_example_123" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: recipient-$(uuidgen)" \
+  -d '{
+    "type": "individual",
+    "name": "Maria Garcia",
+    "email": "maria@example.com",
+    "address": {
+      "line1": "Av. Reforma 123",
+      "city": "Mexico City",
+      "postal_code": "06000",
+      "country": "MX"
+    },
+    "country": "MX"
+  }'
+```
+
+  </CodeGroupItem>
+  <CodeGroupItem title="Node.js">
+
+```js
+// Create US sender
+const sender = await fetch("https://api.sandbox.polygon.technology/v1/customers", {
+  method: "POST",
+  headers: {
+    Authorization: "Bearer test_sk_example_123",
+    "Content-Type": "application/json",
+    "Idempotency-Key": `sender-${crypto.randomUUID()}`,
+  },
+  body: JSON.stringify({
+    type: "individual",
+    name: "John Smith",
+    email: "john@example.com",
+    address: {
+      line1: "123 Main St",
+      city: "San Francisco",
+      region: "CA",
+      postal_code: "94105",
+      country: "US",
+    },
+    country: "US",
+  }),
+}).then((r) => r.json());
+
+// Create Mexico recipient
+const recipient = await fetch("https://api.sandbox.polygon.technology/v1/customers", {
+  method: "POST",
+  headers: {
+    Authorization: "Bearer test_sk_example_123",
+    "Content-Type": "application/json",
+    "Idempotency-Key": `recipient-${crypto.randomUUID()}`,
+  },
+  body: JSON.stringify({
+    type: "individual",
+    name: "Maria Garcia",
+    email: "maria@example.com",
+    address: {
+      line1: "Av. Reforma 123",
+      city: "Mexico City",
+      postal_code: "06000",
+      country: "MX",
+    },
+    country: "MX",
+  }),
+}).then((r) => r.json());
+```
+
+  </CodeGroupItem>
+</CodeGroup>
+
+### Submit KYC for both Customers
+
+Complete KYC for both sender and recipient. See **[KYC guide →](/bpn/guides/kyc/)** for details.
+
+### Create wallet and sender account, add recipient external account
+
+First, create a wallet for the sender where stablecoins will be deposited. Then create a virtual account that references this wallet. For the recipient, add their existing bank account as an external account:
+
+<CodeGroup>
+  <CodeGroupItem title="cURL">
+
+```bash
+# Create wallet for sender (where stablecoins will land)
+curl -X POST "https://api.sandbox.polygon.technology/v1/wallets" \
+  -H "Authorization: Bearer test_sk_example_123" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "owner": {
+      "type": "customer",
+      "customer_id": "{sender_id}"
+    }
+  }'
+
+# Create sender account (US) - virtual account with destination wallet
+curl -X POST "https://api.sandbox.polygon.technology/v1/customers/{sender_id}/accounts" \
+  -H "Authorization: Bearer test_sk_example_123" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "type": "virtual_account",
+    "country": "US",
+    "currency": "USD",
+    "destination_wallet": "wallet_9k2m4n8p1q5"
+  }'
+
+# Add recipient external account (Mexico) - their existing bank account
+curl -X POST "https://api.sandbox.polygon.technology/v1/customers/{recipient_id}/accounts" \
+  -H "Authorization: Bearer test_sk_example_123" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "type": "external_account",
+    "country": "MX",
+    "currency": "MXN",
+    "bank_details": {
+      "clabe": "012345678901234567",
+      "bank_name": "Banco Nacional de México",
+      "account_holder_name": "Maria Garcia"
+    }
+  }'
+```
+
+  </CodeGroupItem>
+  <CodeGroupItem title="Node.js">
+
+```js
+// Create wallet for sender (where stablecoins will land)
+const senderWallet = await fetch("https://api.sandbox.polygon.technology/v1/wallets", {
+  method: "POST",
+  headers: {
+    Authorization: "Bearer test_sk_example_123",
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    owner: {
+      type: "customer",
+      customer_id: sender.id,
+    },
+  }),
+}).then((r) => r.json());
+
+// Create sender account (US) - virtual account with destination wallet
+const senderAccount = await fetch(
+  `https://api.sandbox.polygon.technology/v1/customers/${sender.id}/accounts`,
+  {
+    method: "POST",
+    headers: {
+      Authorization: "Bearer test_sk_example_123",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      type: "virtual_account",
+      country: "US",
+      currency: "USD",
+      destination_wallet: senderWallet.id,
+    }),
+  }
+).then((r) => r.json());
+
+// Add recipient external account (Mexico) - their existing bank account
+const recipientAccount = await fetch(
+  `https://api.sandbox.polygon.technology/v1/customers/${recipient.id}/accounts`,
+  {
+    method: "POST",
+    headers: {
+      Authorization: "Bearer test_sk_example_123",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      type: "external_account",
+      country: "MX",
+      currency: "MXN",
+      bank_details: {
+        clabe: "012345678901234567",
+        bank_name: "Banco Nacional de México",
+        account_holder_name: "Maria Garcia",
+      },
+    }),
+  }
+).then((r) => r.json());
+```
+
+  </CodeGroupItem>
+</CodeGroup>
+
+### Create on-ramp Quote and Transaction
+
+Quote and execute the fiat → stablecoin conversion:
+
+<CodeGroup>
+  <CodeGroupItem title="cURL">
+
+```bash
+# Get quote for $1,000 USD → USDC
+curl -X POST "https://api.sandbox.polygon.technology/v1/quotes" \
+  -H "Authorization: Bearer test_sk_example_123" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "type": "onramp",
+    "currency": "USD",
+    "amount": 100000,
+    "asset": "USDC",
+    "method": "ach"
+  }'
+
+# Create on-ramp transaction
+curl -X POST "https://api.sandbox.polygon.technology/v1/transactions" \
+  -H "Authorization: Bearer test_sk_example_123" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: onramp-$(uuidgen)" \
+  -d '{
+    "type": "onramp",
+    "quote_id": "quo_on_123",
+    "sender": {
+      "account_id": "acct_sender_123"
+    },
+    "recipient": {
+      "wallet": {
+        "network": "polygon",
+        "asset": "USDC"
+      }
+    },
+    "method": "ach"
+  }'
+```
+
+  </CodeGroupItem>
+</CodeGroup>
+
+### Stablecoin transfer (automatic)
+
+Once the on-ramp completes, stablecoins are automatically transferred on Polygon to the recipient's wallet. This happens 24/7 with fast settlement and low fees.
+
+### Create off-ramp Quote and Transaction
+
+Quote and execute the stablecoin → fiat conversion in the recipient's country:
+
+<CodeGroup>
+  <CodeGroupItem title="cURL">
+
+```bash
+# Get quote for USDC → MXN
+curl -X POST "https://api.sandbox.polygon.technology/v1/quotes" \
+  -H "Authorization: Bearer test_sk_example_123" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "type": "offramp",
+    "asset": "USDC",
+    "asset_amount": "1000.00",
+    "currency": "MXN",
+    "method": "spei",
+    "destination": {
+      "type": "bank_account",
+      "country": "MX"
+    }
+  }'
+
+# Create off-ramp transaction
+curl -X POST "https://api.sandbox.polygon.technology/v1/transactions" \
+  -H "Authorization: Bearer test_sk_example_123" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: offramp-$(uuidgen)" \
+  -d '{
+    "type": "offramp",
+    "quote_id": "quo_off_123",
+    "sender": {
+      "wallet_id": "wallet_recipient_123"
+    },
+    "recipient": {
+      "account_id": "acct_recipient_123"
+    },
+    "method": "spei"
+  }'
+```
+
+  </CodeGroupItem>
+</CodeGroup>
+
+### Track via webhooks
+
+Monitor the complete flow using webhooks:
+
+- `transaction.created` — Transaction initiated
+- `transaction.updated` — Status changes (pending → processing → completed)
+- `transaction.completed` — Funds delivered to recipient
+- `transaction.failed` — Error occurred (with reason)
+
+See **[Webhooks →](/bpn/webhooks/)** for details.
+
+## Benefits of this approach
+
+- **Fast**: 24/7 settlement on Polygon, no banking hours delays
+- **Low cost**: Predictable fees, no hidden margins
+- **Transparent**: Real-time status updates via webhooks
+- **Programmable**: Integrate into workflows and automations
+- **Global**: Works across all supported corridors
+
+## Next steps
+
+- Learn about **[on-ramp flows →](/bpn/guides/onramp/)**
+- Learn about **[off-ramp flows →](/bpn/guides/offramp/)**
+- Review **[availability →](/bpn/availability/)** for supported regions
+</Steps>
